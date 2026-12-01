@@ -335,7 +335,7 @@ public final class SBtld {
       width = dissolveDisplayWidth;
       offset = 0.0f;
     } else {
-      width = RENDERER.getLastFrame().width / ((float)RENDERER.getLastFrame().height / RENDERER.getNativeHeight());
+      width = Math.round(RENDERER.getLastFrame().width / ((float)RENDERER.getLastFrame().height / RENDERER.getNativeHeight())) + 1 & ~1;
       offset = width - RENDERER.getNativeWidth();
     }
 

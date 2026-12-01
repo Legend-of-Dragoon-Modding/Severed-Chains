@@ -106,19 +106,19 @@ public class RenderBatch {
 
     // LOD uses a left-handed projection with a negated Y axis because reasons.
     if(widescreenMode == WidescreenMode.WIDESCREEN) {
-      final float ratio = (float)this.engine.getRenderWidth() / this.engine.getRenderHeight();
+      final float renderRatio = (float)this.engine.getRenderWidth() / this.engine.getRenderHeight();
 
       // Horizontal scale factor
       final float pixelAspectCorrection = (this.nativeHeight * this.nativeAspect) / this.nativeWidth;
 
       // Extend the PS1 native res width as if it was widescreen in the same ratio as the window
-      final float w = this.nativeWidth * (ratio / this.nativeAspect);
+      final float w = Math.round(this.nativeWidth * (renderRatio / this.nativeAspect)) + 1 & ~1;
       final float h = this.nativeHeight;
 
       this.orthographicProjection.setOrthoLH(0.0f, w, h, 0.0f, 0.0f, 1000000.0f);
       this.widescreenOrthoOffsetX = (w - this.nativeWidth) / 2.0f;
 
-      this.perspectiveProjection.setPerspectiveLH(this.fieldOfView, ratio / pixelAspectCorrection, 0.1f, 1000000.0f);
+      this.perspectiveProjection.setPerspectiveLH(this.fieldOfView, renderRatio / pixelAspectCorrection, 0.1f, 1000000.0f);
       this.perspectiveProjection.negateY();
     } else if(widescreenMode == WidescreenMode.ORIGINAL || widescreenMode == WidescreenMode.STRETCHED) {
       final float ratio = this.nativeAspect;
