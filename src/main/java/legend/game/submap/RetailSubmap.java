@@ -22,6 +22,7 @@ import legend.core.renderer.TextureBuilder;
 import legend.core.renderer.TextureDataFormat;
 import legend.core.renderer.TextureDataType;
 import legend.core.renderer.TextureInternalFormat;
+import legend.core.renderer.WidescreenMode;
 import legend.game.combat.encounters.Encounter;
 import legend.game.modding.events.submap.SubmapEncounterEvent;
 import legend.game.modding.events.submap.SubmapEncounterRateEvent;
@@ -97,6 +98,7 @@ import static legend.game.Scus94491BpeSegment_800b.rview2_800bd7e8;
 import static legend.game.Scus94491BpeSegment_800b.submapId_800bd808;
 import static legend.game.combat.SBtld.startEncounter;
 import static legend.game.modding.coremod.CoreMod.REDUCE_MOTION_FLASHING_CONFIG;
+import static legend.game.modding.coremod.CoreMod.WIDESCREEN_MODE_CONFIG;
 import static legend.game.sound.Audio.loadMusicPackage;
 import static legend.game.sound.Audio.loadSshdAndSoundbank;
 import static legend.game.sound.Audio.loadingAudioFiles_800bcf78;
@@ -1211,8 +1213,10 @@ public class RetailSubmap extends Submap {
 
   @Override
   public void preDraw() {
-    RENDERER.scissorStack.push();
-    RENDERER.scissorStack.setRescale(this.backgroundRect.x + Math.round(GPU.getOffsetX() + this.submapOffsetX_800cb560 + this.screenOffset.x), this.backgroundRect.y, this.backgroundRect.w, this.backgroundRect.h);
+    if(CONFIG.getConfig(WIDESCREEN_MODE_CONFIG.get()) != WidescreenMode.ORIGINAL) {
+      RENDERER.scissorStack.push();
+      RENDERER.scissorStack.setRescale(this.backgroundRect.x + Math.round(GPU.getOffsetX() + this.submapOffsetX_800cb560 + this.screenOffset.x), this.backgroundRect.y, this.backgroundRect.w, this.backgroundRect.h);
+    }
   }
 
   @Override

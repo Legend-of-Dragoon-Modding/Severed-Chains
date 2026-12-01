@@ -11,8 +11,7 @@ import legend.core.renderer.Texture;
 import legend.core.renderer.TextureDataFormat;
 import legend.core.renderer.TextureDataType;
 import legend.core.renderer.TextureInternalFormat;
-import legend.game.EngineState;
-import legend.game.modding.coremod.CoreMod;
+import legend.core.renderer.WidescreenMode;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.bytedeco.ffmpeg.global.avutil;
@@ -37,7 +36,9 @@ import static legend.core.GameEngine.RENDERER;
 import static legend.game.Graphics.clearBlue_800babc0;
 import static legend.game.Graphics.clearGreen_800bb104;
 import static legend.game.Graphics.clearRed_8007a3a8;
-import static legend.game.modding.coremod.CoreMod.ALLOW_WIDESCREEN_CONFIG;
+import static legend.game.modding.coremod.CoreMod.FMV_VOLUME_CONFIG;
+import static legend.game.modding.coremod.CoreMod.MASTER_VOLUME_CONFIG;
+import static legend.game.modding.coremod.CoreMod.WIDESCREEN_MODE_CONFIG;
 import static org.lwjgl.openal.AL10.AL_FORMAT_STEREO16;
 
 public final class VideoPlayer {
@@ -46,8 +47,8 @@ public final class VideoPlayer {
   private static final Logger LOGGER = LogManager.getFormatterLogger(VideoPlayer.class);
 
   private static Runnable oldRenderer;
+  private static WidescreenMode oldWidescreenMode;
   private static int oldFps;
-  private static boolean oldAllowWidescreen;
 
   private static FFmpegFrameGrabber grabber;
   private static Frame currentFrame;
@@ -68,7 +69,6 @@ public final class VideoPlayer {
   private static Obj texturedObj;
   private static Texture displayTexture;
   private static final Vector2i oldProjectionSize = new Vector2i();
-  private static EngineState.RenderMode oldRenderMode;
   private static final Vector3i oldClearColour = new Vector3i();
   private static final Matrix4f transforms = new Matrix4f();
 
@@ -102,14 +102,12 @@ public final class VideoPlayer {
       builder.magFilter(true);
     });
 
-    oldAllowWidescreen = CONFIG.getConfig(ALLOW_WIDESCREEN_CONFIG.get());
+    oldWidescreenMode = CONFIG.getConfig(WIDESCREEN_MODE_CONFIG.get());
     oldFps = RENDERER.window().getFpsLimit();
     oldProjectionSize.set(RENDERER.getNativeWidth(), RENDERER.getNativeHeight());
-    oldRenderMode = RENDERER.getRenderMode();
     oldClearColour.set(clearRed_8007a3a8, clearGreen_800bb104, clearBlue_800babc0);
 
-    CONFIG.setConfig(ALLOW_WIDESCREEN_CONFIG.get(), true);
-    RENDERER.setRenderMode(EngineState.RenderMode.PERSPECTIVE);
+    CONFIG.setConfig(WIDESCREEN_MODE_CONFIG.get(), WidescreenMode.WIDESCREEN);
     RENDERER.setProjectionSize(320, 240);
     RENDERER.api().clearColour(0.0f, 0.0f, 0.0f);
 
@@ -118,7 +116,7 @@ public final class VideoPlayer {
     click = RENDERER.events().onMouseRelease((window, x, y, button, mods) -> shouldStop = true);
 
     source = AUDIO_THREAD.addSource(new GenericSource(AL_FORMAT_STEREO16, 48_000));
-    final float volume = CONFIG.getConfig(CoreMod.FMV_VOLUME_CONFIG.get()) * CONFIG.getConfig(CoreMod.MASTER_VOLUME_CONFIG.get());
+    final float volume = CONFIG.getConfig(FMV_VOLUME_CONFIG.get()) * CONFIG.getConfig(MASTER_VOLUME_CONFIG.get());
 
     // Buffer audio
     grabber.setCloseInputStream(false);
@@ -263,11 +261,10 @@ public final class VideoPlayer {
         buttonPressed = null;
       }
 
-      CONFIG.setConfig(ALLOW_WIDESCREEN_CONFIG.get(), oldAllowWidescreen);
+      CONFIG.setConfig(WIDESCREEN_MODE_CONFIG.get(), oldWidescreenMode);
       RENDERER.setRenderCallback(oldRenderer);
       RENDERER.window().setFpsLimit(oldFps);
       PLATFORM.setInputTickRate(oldFps);
-      RENDERER.setRenderMode(oldRenderMode);
       RENDERER.setProjectionSize(oldProjectionSize.x, oldProjectionSize.y);
       clearRed_8007a3a8 = oldClearColour.x;
       clearGreen_800bb104 = oldClearColour.y;

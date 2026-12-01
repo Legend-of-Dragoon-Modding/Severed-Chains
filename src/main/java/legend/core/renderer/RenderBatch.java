@@ -3,7 +3,6 @@ package legend.core.renderer;
 import legend.core.LitModel;
 import legend.core.QueuePool;
 import legend.core.gte.MV;
-import legend.game.EngineState;
 import legend.game.modding.coremod.CoreMod;
 import org.joml.Matrix4f;
 
@@ -22,16 +21,12 @@ public class RenderBatch {
   /** The PS1 projection depth */
   public float projectionDepth;
   /** The ratio of 320 / {@link #nativeHeight} */
-  public float aspectRatio = (float)this.nativeWidth / this.nativeHeight;
+  public float nativeAspect = (float)this.nativeWidth / this.nativeHeight;
   /** Field of view calculated from aspect ratio and projection depth */
   public float fieldOfView;
 
-  /** The render mode for this batch */
-  public EngineState.RenderMode renderMode = EngineState.RenderMode.PERSPECTIVE;
   /** Used to center ortho rendering when not in 4:3 aspect ratio */
   public float widescreenOrthoOffsetX;
-  /** Expected PS1 render width, always 320 except 368 when using expanded submaps */
-  public int expectedWidth = 320;
 
   public boolean needsSorting;
   private int sequence;
@@ -53,11 +48,9 @@ public class RenderBatch {
     this.nativeWidth = current.nativeWidth;
     this.nativeHeight = current.nativeHeight;
     this.projectionDepth = current.projectionDepth;
-    this.aspectRatio = current.aspectRatio;
+    this.nativeAspect = current.nativeAspect;
     this.fieldOfView = current.fieldOfView;
-    this.renderMode = current.renderMode;
     this.widescreenOrthoOffsetX = current.widescreenOrthoOffsetX;
-    this.expectedWidth = current.expectedWidth;
     this.perspectiveProjection.set(current.perspectiveProjection);
     this.orthographicProjection.set(current.orthographicProjection);
   }
@@ -74,15 +67,6 @@ public class RenderBatch {
     this.modelPool.reset();
     this.orthoPool.reset();
     this.sequence = 0;
-  }
-
-  public void setRenderMode(final EngineState.RenderMode renderMode) {
-    this.renderMode = renderMode;
-    this.updateProjections();
-  }
-
-  public EngineState.RenderMode getRenderMode() {
-    return this.renderMode;
   }
 
   public void setProjectionSize(final int width, final int height) {
@@ -105,54 +89,44 @@ public class RenderBatch {
   }
 
   public void updateFieldOfView() {
-    this.aspectRatio = 320.0f / this.nativeHeight;
-    final float halfWidth = this.nativeWidth / 2.0f;
-    this.fieldOfView = (float)(Math.atan(halfWidth / this.projectionDepth) * 2.0f / this.aspectRatio);
+    this.nativeAspect = (float)this.nativeWidth / (float)this.nativeHeight;
+    final float halfHeight = this.nativeHeight / 2.0f;
+    this.fieldOfView = (float)(Math.atan(halfHeight / this.projectionDepth) * 2.0);
     this.updateProjections();
   }
 
   public void updateProjections() {
-    this.expectedWidth = 320;
-
     if(RenderEngine.legacyMode != 0) {
       this.perspectiveProjection.setPerspectiveLH(PI / 4.0f, (float)this.engine.getRenderWidth() / this.engine.getRenderHeight(), 0.1f, 500.0f);
       this.orthographicProjection.setOrtho2D(0.0f, this.engine.getRenderWidth(), this.engine.getRenderHeight(), 0.0f);
       return;
     }
 
+    final WidescreenMode widescreenMode = CoreMod.WIDESCREEN_MODE_CONFIG.isValid() ? CONFIG.getConfig(CoreMod.WIDESCREEN_MODE_CONFIG.get()) : WidescreenMode.WIDESCREEN;
+
     // LOD uses a left-handed projection with a negated Y axis because reasons.
-    if(this.renderMode == EngineState.RenderMode.PERSPECTIVE) {
-      final float ratio;
-      if(CoreMod.ALLOW_WIDESCREEN_CONFIG.isValid() && CONFIG.getConfig(CoreMod.ALLOW_WIDESCREEN_CONFIG.get())) {
-        ratio = (float)this.engine.getRenderWidth() / this.engine.getRenderHeight();
-        final float w = this.nativeHeight * ratio;
-        final float h = this.nativeHeight;
-        this.orthographicProjection.setOrthoLH(0.0f, w * ((float)this.nativeWidth / this.expectedWidth), h, 0.0f, 0.0f, 1000000.0f);
-        this.widescreenOrthoOffsetX = (w - this.expectedWidth) / 2.0f;
-      } else {
-        ratio = this.aspectRatio;
-        this.orthographicProjection.setOrthoLH(0.0f, this.nativeWidth, this.nativeHeight, 0.0f, 0.0f, 1000000.0f);
-        this.widescreenOrthoOffsetX = 0.0f;
-      }
+    if(widescreenMode == WidescreenMode.WIDESCREEN) {
+      final float ratio = (float)this.engine.getRenderWidth() / this.engine.getRenderHeight();
+
+      // Horizontal scale factor
+      final float pixelAspectCorrection = (this.nativeHeight * this.nativeAspect) / this.nativeWidth;
+
+      // Extend the PS1 native res width as if it was widescreen in the same ratio as the window
+      final float w = this.nativeWidth * (ratio / this.nativeAspect);
+      final float h = this.nativeHeight;
+
+      this.orthographicProjection.setOrthoLH(0.0f, w, h, 0.0f, 0.0f, 1000000.0f);
+      this.widescreenOrthoOffsetX = (w - this.nativeWidth) / 2.0f;
+
+      this.perspectiveProjection.setPerspectiveLH(this.fieldOfView, ratio / pixelAspectCorrection, 0.1f, 1000000.0f);
+      this.perspectiveProjection.negateY();
+    } else if(widescreenMode == WidescreenMode.ORIGINAL || widescreenMode == WidescreenMode.STRETCHED) {
+      final float ratio = this.nativeAspect;
+      this.orthographicProjection.setOrthoLH(0.0f, this.nativeWidth, this.nativeHeight, 0.0f, 0.0f, 1000000.0f);
+      this.widescreenOrthoOffsetX = 0.0f;
 
       this.perspectiveProjection.setPerspectiveLH(this.fieldOfView, ratio, 0.1f, 1000000.0f);
       this.perspectiveProjection.negateY();
-    } else {
-      // Our perspective projection is actually a centred orthographic projection. We are doing a
-      // projection plane division in the vertex shader to emulate perspective division on the GTE.
-      if(CONFIG.getConfig(CoreMod.LEGACY_WIDESCREEN_MODE_CONFIG.get()) == SubmapWidescreenMode.EXPANDED) {
-        this.expectedWidth = 368;
-        final float ratio = (float)this.engine.getRenderWidth() / this.engine.getRenderHeight();
-        final int h = this.nativeHeight;
-        final int w = Math.round(h * ratio) + 1 & ~1;
-        this.perspectiveProjection.setOrthoLH(-w / 2.0f, w / 2.0f, h / 2.0f, -h / 2.0f, 0.0f, 1000000.0f);
-        this.orthographicProjection.setOrthoLH(0.0f, w, h, 0.0f, 0.0f, 1000000.0f);
-        this.widescreenOrthoOffsetX = (w - this.nativeWidth) / 2.0f;
-      } else {
-        this.perspectiveProjection.setOrthoLH(-this.nativeWidth / 2.0f, this.nativeWidth / 2.0f, this.nativeHeight / 2.0f, -this.nativeHeight / 2.0f, 0.0f, 1000000.0f);
-        this.orthographicProjection.setOrthoLH(0.0f, this.nativeWidth, this.nativeHeight, 0.0f, 0.0f, 1000000.0f);
-        this.widescreenOrthoOffsetX = 0.0f;
-      }
     }
   }
 

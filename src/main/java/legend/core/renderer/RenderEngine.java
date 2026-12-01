@@ -15,7 +15,6 @@ import legend.core.platform.WindowEvents;
 import legend.core.platform.input.InputAction;
 import legend.core.platform.input.InputKey;
 import legend.core.platform.input.InputMod;
-import legend.game.EngineState;
 import legend.game.combat.Battle;
 import legend.game.debugger.Debugger;
 import legend.game.scripting.FlowControl;
@@ -72,7 +71,6 @@ import static legend.game.modding.coremod.CoreMod.INPUT_ACTION_GENERAL_SPEED_UP;
 import static legend.game.modding.coremod.CoreMod.INPUT_ACTION_GENERAL_TOGGLE_FULLSCREEN;
 import static legend.game.modding.coremod.CoreMod.INPUT_ACTION_GENERAL_TOGGLE_SPEED;
 import static legend.game.modding.coremod.CoreMod.INPUT_ACTION_GENERAL_TURBO;
-import static legend.game.modding.coremod.CoreMod.LEGACY_WIDESCREEN_MODE_CONFIG;
 import static legend.game.modding.coremod.CoreMod.RESOLUTION_CONFIG;
 import static legend.game.modding.coremod.CoreMod.SHADER_ABERRATION_CONFIG;
 import static legend.game.modding.coremod.CoreMod.SHADER_BLOOM_INTENSITY_CONFIG;
@@ -95,6 +93,7 @@ import static legend.game.modding.coremod.CoreMod.SHADER_SCANLINES_OPACITY_CONFI
 import static legend.game.modding.coremod.CoreMod.SHADER_STATIC_INTENSITY_CONFIG;
 import static legend.game.modding.coremod.CoreMod.SHADER_VIGNETTE_INTENSITY_CONFIG;
 import static legend.game.modding.coremod.CoreMod.SHADER_VIGNETTE_OPACITY_CONFIG;
+import static legend.game.modding.coremod.CoreMod.WIDESCREEN_MODE_CONFIG;
 
 public class RenderEngine {
   private static final Logger LOGGER = LogManager.getFormatterLogger(RenderEngine.class);
@@ -352,15 +351,7 @@ public class RenderEngine {
   }
 
   public float getNativeAspectRatio() {
-    return this.mainBatch.aspectRatio;
-  }
-
-  public void setRenderMode(final EngineState.RenderMode renderMode) {
-    this.mainBatch.setRenderMode(renderMode);
-  }
-
-  public EngineState.RenderMode getRenderMode() {
-    return this.mainBatch.getRenderMode();
+    return this.mainBatch.nativeAspect;
   }
 
   public float getWidescreenOrthoOffsetX() {
@@ -1102,8 +1093,6 @@ public class RenderEngine {
   }
 
   public void setProjectionMode(final RenderBatch batch, final ProjectionMode projectionMode) {
-    final boolean highQualityProjection = batch.renderMode == EngineState.RenderMode.PERSPECTIVE;
-
     // znear
     this.projectionBuffer.put(0, 0.0f);
 
@@ -1111,11 +1100,7 @@ public class RenderEngine {
     this.projectionBuffer.put(1, GTE.getProjectionPlaneDistance());
 
     // zdiff
-    if(highQualityProjection) {
-      this.projectionBuffer.put(2, 1.0f / 1000000.0f);
-    } else {
-      this.projectionBuffer.put(2, 1.0f / GTE.getProjectionPlaneDistance());
-    }
+    this.projectionBuffer.put(2, 1.0f / 1000000.0f);
 
     switch(projectionMode) {
       case _2D -> {
@@ -1127,12 +1112,7 @@ public class RenderEngine {
       case _3D -> {
         this.api.backfaceCulling(true);
         this.setTransforms(this.camera3d, batch.perspectiveProjection);
-
-        if(highQualityProjection) {
-          this.projectionBuffer.put(3, 2.0f); // projection mode: high quality perspective
-        } else {
-          this.projectionBuffer.put(3, 1.0f); // projection mode: PS1 perspective
-        }
+        this.projectionBuffer.put(3, 2.0f); // projection mode: high quality perspective
       }
     }
 
@@ -1208,7 +1188,7 @@ public class RenderEngine {
   }
 
   private void pre() {
-    if(this.mainBatch.renderMode == EngineState.RenderMode.LEGACY && CONFIG.getConfig(LEGACY_WIDESCREEN_MODE_CONFIG.get()) == SubmapWidescreenMode.FORCED_4_3) {
+    if(CONFIG.getConfig(WIDESCREEN_MODE_CONFIG.get()) == WidescreenMode.ORIGINAL) {
       final float expectedAspect = (float)this.mainBatch.nativeWidth / this.mainBatch.nativeHeight;
       final int expectedHeight = this.renderHeight;
       final int expectedWidth = Math.round(expectedHeight * expectedAspect);

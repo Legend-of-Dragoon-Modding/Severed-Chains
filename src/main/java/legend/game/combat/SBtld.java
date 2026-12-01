@@ -1,20 +1,20 @@
 package legend.game.combat;
 
-import legend.core.renderer.QueuedModelStandard;
 import legend.core.gpu.Bpp;
 import legend.core.gte.MV;
 import legend.core.memory.Method;
 import legend.core.renderer.Obj;
 import legend.core.renderer.QuadBuilder;
-import legend.game.EngineState;
+import legend.core.renderer.QueuedModelStandard;
+import legend.core.renderer.Translucency;
+import legend.core.renderer.WidescreenMode;
 import legend.game.Scus94491BpeSegment_800b;
+import legend.game.characters.CharacterData2c;
 import legend.game.combat.encounters.Encounter;
 import legend.game.combat.types.StageDeffThing08;
 import legend.game.combat.ui.BattleDissolveDarkeningMetrics10;
 import legend.game.types.BattleReportOverlay0e;
 import legend.game.types.BattleReportOverlayList10;
-import legend.game.characters.CharacterData2c;
-import legend.core.renderer.Translucency;
 import legend.lodmod.LodEncounters;
 import legend.lodmod.LodMod;
 
@@ -38,9 +38,9 @@ import static legend.game.Scus94491BpeSegment_800b.battleFlags_800bc960;
 import static legend.game.Scus94491BpeSegment_800b.battleStage_800bb0f4;
 import static legend.game.Scus94491BpeSegment_800b.encounterId_800bb0f8;
 import static legend.game.Scus94491BpeSegment_800b.gameState_800babc8;
-import static legend.game.modding.coremod.CoreMod.ALLOW_WIDESCREEN_CONFIG;
 import static legend.game.modding.coremod.CoreMod.BATTLE_TRANSITION_MODE_CONFIG;
 import static legend.game.modding.coremod.CoreMod.REDUCE_MOTION_FLASHING_CONFIG;
+import static legend.game.modding.coremod.CoreMod.WIDESCREEN_MODE_CONFIG;
 import static legend.game.sound.Audio.playMenuSound;
 
 public final class SBtld {
@@ -254,19 +254,16 @@ public final class SBtld {
     battleDissolveTicks += vsyncMode_8007a3b8;
 
     if(!CONFIG.getConfig(REDUCE_MOTION_FLASHING_CONFIG.get()) && ((battleDissolveTicks & 0x1) == 0 || CONFIG.getConfig(BATTLE_TRANSITION_MODE_CONFIG.get()) == BattleTransitionMode.FAST)) {
-      final float squish;
       final float width;
       final float offset;
 
       // Make sure effect fills the whole screen
-      if(RENDERER.getRenderMode() == EngineState.RenderMode.PERSPECTIVE && !CONFIG.getConfig(ALLOW_WIDESCREEN_CONFIG.get())) {
-        squish = 1.0f;
+      if(CONFIG.getConfig(WIDESCREEN_MODE_CONFIG.get()) == WidescreenMode.STRETCHED) {
         width = dissolveDisplayWidth;
         offset = 0.0f;
       } else {
-        squish = dissolveDisplayWidth / 320.0f;
         width = RENDERER.getLastFrame().width / ((float)RENDERER.getLastFrame().height / RENDERER.getNativeHeight());
-        offset = width - 320.0f;
+        offset = width - RENDERER.getNativeWidth();
       }
 
       final int numberOfBlocksY = displayHeight_1f8003e4 / 8;
@@ -290,7 +287,7 @@ public final class SBtld {
         final int v = displayHeight_1f8003e4 - dissolveRowCount_800bd710 * 8 + row * 8;
 
         //LAB_8001b664
-        for(int col = 0; col < width * squish / 32 * 4; col++) {
+        for(int col = 0; col < width / 32 * 4; col++) {
           final int u = col * 8;
 
           //LAB_8001b6a4
@@ -330,23 +327,20 @@ public final class SBtld {
   /** The game doesn't continue rendering when battles are loading, this basically continues rendering the last frame that was rendered, but slightly darker each time */
   @Method(0x8001bbccL)
   public static void renderBattleStartingScreenDarkening() {
-    final float squish;
     final float width;
     final float offset;
 
     // Make sure effect fills the whole screen
-    if(RENDERER.getRenderMode() == EngineState.RenderMode.PERSPECTIVE && !CONFIG.getConfig(ALLOW_WIDESCREEN_CONFIG.get())) {
-      squish = 1.0f;
+    if(CONFIG.getConfig(WIDESCREEN_MODE_CONFIG.get()) == WidescreenMode.STRETCHED) {
       width = dissolveDisplayWidth;
       offset = 0.0f;
     } else {
-      squish = dissolveDisplayWidth / 320.0f;
       width = RENDERER.getLastFrame().width / ((float)RENDERER.getLastFrame().height / RENDERER.getNativeHeight());
-      offset = width - 320.0f;
+      offset = width - RENDERER.getNativeWidth();
     }
 
     darkeningTransforms.transfer.set(-offset / 2.0f, 0.0f, 25.0f);
-    darkeningTransforms.scaling(width * squish, displayHeight_1f8003e4, 1.0f);
+    darkeningTransforms.scaling(width, displayHeight_1f8003e4, 1.0f);
     RENDERER.queueOrthoModel(RENDERER.renderBufferQuad, darkeningTransforms, QueuedModelStandard.class)
       .texture(RENDERER.getLastFrame())
       .monochrome(Math.clamp((int)(dissolveDarkening_800bd700.brightnessAccumulator_08 * 1.1f) >> 8, 0x80 - 2 * vsyncMode_8007a3b8, 0x80) / 128.0f);

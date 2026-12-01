@@ -10,7 +10,7 @@ import legend.core.renderer.QuadBuilder;
 import legend.core.renderer.QueuedModelStandard;
 import legend.core.renderer.Texture;
 import legend.core.renderer.TextureDataType;
-import legend.game.EngineState;
+import legend.core.renderer.WidescreenMode;
 import legend.game.ui.GameOverlay;
 import legend.game.unpacker.Loader;
 import org.apache.logging.log4j.LogManager;
@@ -34,6 +34,7 @@ import static legend.core.GameEngine.RENDERER;
 import static legend.game.Graphics.clearBlue_800babc0;
 import static legend.game.Graphics.clearGreen_800bb104;
 import static legend.game.Graphics.clearRed_8007a3a8;
+import static legend.game.modding.coremod.CoreMod.WIDESCREEN_MODE_CONFIG;
 import static legend.lodmod.LodConfig.DABAS_SAVE_DATA;
 import static legend.lodmod.LodMod.INPUT_ACTION_GENERAL_MOVE_DOWN;
 import static legend.lodmod.LodMod.INPUT_ACTION_GENERAL_MOVE_LEFT;
@@ -55,9 +56,9 @@ public class Dabas implements DabasInterface {
   private final GenericSource source;
 
   private Runnable oldRenderer;
+  private WidescreenMode oldWidescreenMode;
   private int oldFps;
   private final Vector2i oldProjectionSize = new Vector2i();
-  private EngineState.RenderMode oldRenderMode;
   private final Vector3i oldClearColour = new Vector3i();
 
   private Runnable ticker;
@@ -82,10 +83,9 @@ public class Dabas implements DabasInterface {
       this.oldRenderer = RENDERER.setRenderCallback(this::tick);
       this.oldFps = RENDERER.window().getFpsLimit();
       this.oldProjectionSize.set(RENDERER.getNativeWidth(), RENDERER.getNativeHeight());
-      this.oldRenderMode = RENDERER.getRenderMode();
       this.oldClearColour.set(clearRed_8007a3a8, clearGreen_800bb104, clearBlue_800babc0);
 
-      RENDERER.setRenderMode(EngineState.RenderMode.PERSPECTIVE);
+      CONFIG.setConfig(WIDESCREEN_MODE_CONFIG.get(), WidescreenMode.WIDESCREEN);
       RENDERER.setProjectionSize(320, 320);
       RENDERER.api().clearColour(0.0f, 0.0f, 0.0f);
 
@@ -230,7 +230,7 @@ public class Dabas implements DabasInterface {
     RENDERER.setRenderCallback(this.oldRenderer);
     RENDERER.window().setFpsLimit(this.oldFps);
     PLATFORM.setInputTickRate(this.oldFps);
-    RENDERER.setRenderMode(this.oldRenderMode);
+    CONFIG.setConfig(WIDESCREEN_MODE_CONFIG.get(), this.oldWidescreenMode);
     RENDERER.setProjectionSize(this.oldProjectionSize.x, this.oldProjectionSize.y);
     clearRed_8007a3a8 = this.oldClearColour.x;
     clearGreen_800bb104 = this.oldClearColour.y;

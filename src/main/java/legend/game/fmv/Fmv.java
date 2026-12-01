@@ -18,8 +18,8 @@ import legend.core.renderer.QuadBuilder;
 import legend.core.renderer.QueuedModelStandard;
 import legend.core.renderer.Texture;
 import legend.core.renderer.TextureDataType;
+import legend.core.renderer.WidescreenMode;
 import legend.core.spu.XaAdpcm;
-import legend.game.EngineState;
 import legend.game.EngineStateType;
 import legend.game.i18n.I18n;
 import legend.game.modding.coremod.CoreMod;
@@ -50,8 +50,8 @@ import static legend.game.Rumble.stopRumble;
 import static legend.game.SItem.UI_WHITE;
 import static legend.game.Scus94491BpeSegment_800b.submapId_800bd808;
 import static legend.game.Text.renderText;
-import static legend.game.modding.coremod.CoreMod.ALLOW_WIDESCREEN_CONFIG;
 import static legend.game.modding.coremod.CoreMod.INPUT_ACTION_FMV_SKIP;
+import static legend.game.modding.coremod.CoreMod.WIDESCREEN_MODE_CONFIG;
 import static legend.game.sound.Audio.sssqResetStuff;
 import static org.lwjgl.openal.AL10.AL_FORMAT_STEREO16;
 
@@ -221,8 +221,8 @@ public final class Fmv {
   };
 
   private static Runnable oldRenderer;
+  private static WidescreenMode oldWidescreenMode;
   private static int oldFps;
-  private static boolean oldAllowWidescreen;
   private static int sector;
   private static int frame;
 
@@ -238,7 +238,6 @@ public final class Fmv {
   private static Obj texturedObj;
   private static Texture displayTexture;
   private static final Vector2i oldProjectionSize = new Vector2i();
-  private static EngineState.RenderMode oldRenderMode;
   private static final Vector3i oldClearColour = new Vector3i();
   private static final Matrix4f transforms = new Matrix4f();
 
@@ -329,13 +328,11 @@ public final class Fmv {
     skipText = null;
 
     oldFps = RENDERER.window().getFpsLimit();
-    oldAllowWidescreen = CONFIG.getConfig(ALLOW_WIDESCREEN_CONFIG.get());
+    oldWidescreenMode = CONFIG.getConfig(WIDESCREEN_MODE_CONFIG.get());
     oldProjectionSize.set(RENDERER.getNativeWidth(), RENDERER.getNativeHeight());
-    oldRenderMode = RENDERER.getRenderMode();
     oldClearColour.set(clearRed_8007a3a8, clearGreen_800bb104, clearBlue_800babc0);
 
-    CONFIG.setConfig(ALLOW_WIDESCREEN_CONFIG.get(), true);
-    RENDERER.setRenderMode(EngineState.RenderMode.PERSPECTIVE);
+    CONFIG.setConfig(WIDESCREEN_MODE_CONFIG.get(), WidescreenMode.WIDESCREEN);
     RENDERER.setProjectionSize(320, 240);
     RENDERER.api().clearColour(0.0f, 0.0f, 0.0f);
 
@@ -674,11 +671,10 @@ public final class Fmv {
         buttonPressed = null;
       }
 
-      CONFIG.setConfig(ALLOW_WIDESCREEN_CONFIG.get(), oldAllowWidescreen);
+      CONFIG.setConfig(WIDESCREEN_MODE_CONFIG.get(), oldWidescreenMode);
       RENDERER.setRenderCallback(oldRenderer);
       RENDERER.window().setFpsLimit(oldFps);
       PLATFORM.setInputTickRate(oldFps);
-      RENDERER.setRenderMode(oldRenderMode);
       RENDERER.setProjectionSize(oldProjectionSize.x, oldProjectionSize.y);
       clearRed_8007a3a8 = oldClearColour.x;
       clearGreen_800bb104 = oldClearColour.y;

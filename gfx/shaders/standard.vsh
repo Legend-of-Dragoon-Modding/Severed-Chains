@@ -62,7 +62,7 @@ layout(std140) uniform projectionInfo {
   /** PS1 projection plane distance (H) */
   float zfar;
   float zdiffInv;
-  /** 0: ortho, 1: PS1 perspective, 2: modern perspective */
+  /** 0: ortho, 2: modern perspective */
   float projectionMode;
 };
 
@@ -134,21 +134,18 @@ void main() {
 
   gl_Position = camera * t.model * pos;
 
-  if(projectionMode == 1) { // Low quality submap projection
-    // Projection plane division
-    float z = clamp(gl_Position.z, 0, 65536);
-    if(z != 0) {
-      gl_Position.xy *= zfar / z;
-    }
-  }
-
   if(projectionMode == 2) { // High quality projection
     depthOffset = t.screenOffset.z * zdiffInv; // Depth is computed in the fragment shader
   } else if(t.screenOffset.z != 0) {
     gl_Position.z += t.screenOffset.z;
   }
 
-  gl_Position.xy += t.screenOffset.xy;
+  if(projectionMode == 2) {
+    gl_Position.xy += t.screenOffset.xy * (gl_Position.z / zfar);
+  } else {
+    gl_Position.xy += t.screenOffset.xy;
+  }
+
   gl_Position = projection * gl_Position;
   vertUv = inUv;
 

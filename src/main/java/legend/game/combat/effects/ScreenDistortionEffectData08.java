@@ -1,18 +1,18 @@
 package legend.game.combat.effects;
 
 import legend.core.MathHelper;
-import legend.core.renderer.BufferUsage;
-import legend.core.renderer.QueuedModelStandard;
 import legend.core.gpu.Bpp;
 import legend.core.gte.MV;
 import legend.core.memory.Method;
+import legend.core.renderer.BufferUsage;
 import legend.core.renderer.Obj;
 import legend.core.renderer.PolyBuilder;
+import legend.core.renderer.QueuedModelStandard;
+import legend.core.renderer.Translucency;
 import legend.core.renderer.VertexOrder;
-import legend.game.EngineState;
+import legend.core.renderer.WidescreenMode;
 import legend.game.modding.coremod.CoreMod;
 import legend.game.scripting.ScriptState;
-import legend.core.renderer.Translucency;
 import org.joml.Math;
 
 import java.util.function.Consumer;
@@ -62,9 +62,8 @@ public class ScreenDistortionEffectData08 implements Effect<EffectManagerParams.
     final float multiplierHeight = (int)(manager.params_10.scale_16.y * 0x1000) >> 11;
     final float rowLimit = (int)(manager.params_10.scale_16.z * 0x1000) * 15 >> 9;
 
-    final boolean widescreen = RENDERER.getRenderMode() == EngineState.RenderMode.PERSPECTIVE && CONFIG.getConfig(CoreMod.ALLOW_WIDESCREEN_CONFIG.get());
     final float fullWidth;
-    if(widescreen) {
+    if(CONFIG.getConfig(CoreMod.WIDESCREEN_MODE_CONFIG.get()) != WidescreenMode.STRETCHED) {
       fullWidth = Math.max(displayWidth_1f8003e0, RENDERER.window().getWidth() / (float)RENDERER.window().getHeight() * displayHeight_1f8003e4);
     } else {
       fullWidth = displayWidth_1f8003e0;
@@ -144,9 +143,8 @@ public class ScreenDistortionEffectData08 implements Effect<EffectManagerParams.
     final EffectManagerData6c<EffectManagerParams.VoidType> manager = state.innerStruct_00;
 
     // Make sure effect fills the whole screen
-    final boolean widescreen = RENDERER.getRenderMode() == EngineState.RenderMode.PERSPECTIVE && CONFIG.getConfig(CoreMod.ALLOW_WIDESCREEN_CONFIG.get());
     final float fullWidth;
-    if(widescreen) {
+    if(CONFIG.getConfig(CoreMod.WIDESCREEN_MODE_CONFIG.get()) != WidescreenMode.STRETCHED) {
       fullWidth = Math.max(displayWidth_1f8003e0, RENDERER.window().getWidth() / (float)RENDERER.window().getHeight() * displayHeight_1f8003e4);
     } else {
       fullWidth = displayWidth_1f8003e0;
