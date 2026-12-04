@@ -106,8 +106,7 @@ public class ScreenCaptureEffect1c implements Effect<EffectManagerParams.VoidTyp
       calculateEffectTransforms(transforms, manager);
       this.transforms.set(transforms);
       transforms.compose(worldToScreenMatrix_800c3548);
-      GTE.setRotationMatrix(transforms);
-      GTE.setTranslationVector(transforms.transfer);
+      GTE.setTransforms(transforms);
       this.screenCaptureRenderers_80119fec[effect.rendererIndex_0c].accept(manager, transforms);
     }
     //LAB_8010c278

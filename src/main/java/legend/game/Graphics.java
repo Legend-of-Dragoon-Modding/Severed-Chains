@@ -18,7 +18,6 @@ import org.joml.Vector2f;
 import org.joml.Vector3f;
 
 import javax.annotation.Nullable;
-import java.util.Arrays;
 
 import static legend.core.GameEngine.GPU;
 import static legend.core.GameEngine.GTE;
@@ -50,12 +49,6 @@ public final class Graphics {
 
   public static Runnable syncFrame_8004dd3c;
   public static Runnable swapDisplayBuffer_8004dd40;
-
-  private static int matrixStackIndex_80054a08;
-  private static final MV[] matrixStack_80054a0c = new MV[20];
-  static {
-    Arrays.setAll(matrixStack_80054a0c, i -> new MV());
-  }
 
   /** 60 FPS divisor (e.g. 2 means 30 FPS) */
   public static int vsyncMode_8007a3b8 = 1;
@@ -254,21 +247,20 @@ public final class Graphics {
     GPU.drawingOffset(centreScreenX_1f8003dc, centreScreenY_1f8003de);
   }
 
-  /**
-   * <p>Swaps double buffers.</p>
-   *
-   * <p>Exchanges the display buffer with the drawing buffer according to data set by GsDefDispBuff(). Normally,
-   * swapping is done immediately after beginning vertical blanking. This function<ul>
-   * <li>Sets display starting address</li>
-   * <li>Cancels blanking</li>
-   * <li>Sets double buffer index</li>
-   * <li>Switches two-dimensional clipping</li>
-   * <li>Sets libgpu offset</li>
-   * <li>Sets libgs offset</li></ul></p>
-   *
-   * <p>This function does not execute correctly when GPU drawing is in progress, so it is necessary to call this
-   * function after terminating drawing using ResetGraph (1).</p>
-   */
+  /// Swaps double buffers.
+  ///
+  /// Exchanges the display buffer with the drawing buffer according to data set by GsDefDispBuff(). Normally,
+  /// swapping is done immediately after beginning vertical blanking. This function
+  ///
+  ///   - Sets display starting address
+  ///   - Cancels blanking
+  ///   - Sets double buffer index
+  ///   - Switches two-dimensional clipping
+  ///   - Sets libgpu offset
+  ///   - Sets libgs offset
+  ///
+  /// This function does not execute correctly when GPU drawing is in progress, so it is necessary to call this
+  /// function after terminating drawing using ResetGraph (1).
   @Method(0x8003c350L)
   public static void GsSwapDispBuff() {
     // GsIncFrame macro
@@ -741,30 +733,6 @@ public final class Graphics {
   public static void InitGeom() {
     setProjectionPlaneDistance(1000);
     GTE.setScreenOffset(0, 0);
-  }
-
-  @Method(0x8003ef80L)
-  public static void PushMatrix() {
-    if(matrixStackIndex_80054a08 >= 20) {
-      throw new RuntimeException("Error: Can't push matrix, stack(max 20) is full!");
-    }
-
-    //LAB_8003efc0
-    GTE.getTransforms(matrixStack_80054a0c[matrixStackIndex_80054a08]);
-
-    matrixStackIndex_80054a08++;
-  }
-
-  @Method(0x8003f024L)
-  public static void PopMatrix() {
-    if(matrixStackIndex_80054a08 == 0) {
-      throw new RuntimeException("Error: Can't pop matrix, stack is empty!");
-    }
-
-    //LAB_8003f060
-    matrixStackIndex_80054a08--;
-
-    GTE.setTransforms(matrixStack_80054a0c[matrixStackIndex_80054a08]);
   }
 
   @Method(0x8003f8a0L)
