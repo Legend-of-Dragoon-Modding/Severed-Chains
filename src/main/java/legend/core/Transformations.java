@@ -16,9 +16,26 @@ public final class Transformations {
 
   private static final Vector4f toScreenTempVec = new Vector4f();
   private static final Matrix4f toScreenTempMat = new Matrix4f();
+  private static final MV toScreenTempMv = new MV();
 
-  public static void toScreenspace(final Vector3f worldspaceCoord, final MV transforms, final Vector2f out) {
-    toScreenTempVec.set(worldspaceCoord, 1.0f);
+  public static float toScreenspace(final Vector3f worldspaceCoord, final Vector2f out) {
+    toScreenTempMv.identity();
+    toScreenTempMv.transfer.zero();
+    return toScreenspace(worldspaceCoord, toScreenTempMv, out);
+  }
+
+  public static float toScreenspace(final Vector3f worldspaceCoord, final MV transforms, final Vector2f out) {
+    return toScreenspace(worldspaceCoord.x, worldspaceCoord.y, worldspaceCoord.z, transforms, out);
+  }
+
+  public static float toScreenspace(final float worldspaceX, final float worldspaceY, final float worldspaceZ, final Vector2f out) {
+    toScreenTempMv.identity();
+    toScreenTempMv.transfer.zero();
+    return toScreenspace(worldspaceX, worldspaceY, worldspaceZ, toScreenTempMv, out);
+  }
+
+  public static float toScreenspace(final float worldspaceX, final float worldspaceY, final float worldspaceZ, final MV transforms, final Vector2f out) {
+    toScreenTempVec.set(worldspaceX, worldspaceY, worldspaceZ, 1.0f);
     toScreenTempMat.set(transforms).setTranslation(transforms.transfer);
 
     toScreenTempVec.mul(toScreenTempMat);
@@ -26,12 +43,18 @@ public final class Transformations {
     toScreenTempVec.mul(RENDERER.getPerspectiveProjection());
 
     out.set(toScreenTempVec.x / toScreenTempVec.w / 2 * (RENDERER.getNativeWidth() * RENDERER.getRenderAspectRatio() / RENDERER.getNativeAspectRatio()) + GTE.getScreenOffsetX(), (-toScreenTempVec.y / toScreenTempVec.w / 2) * RENDERER.getNativeHeight() + GTE.getScreenOffsetY());
+    return toScreenTempVec.z;
   }
 
   private static final MV toScreenTempLw = new MV();
 
-  public static void toScreenspace(final Vector3f worldspaceCoord, final GsCOORDINATE2 transforms, final Vector2f out) {
+  public static float toScreenspace(final Vector3f worldspaceCoord, final GsCOORDINATE2 transforms, final Vector2f out) {
     GsGetLw(transforms, toScreenTempLw);
-    toScreenspace(worldspaceCoord, toScreenTempLw, out);
+    return toScreenspace(worldspaceCoord, toScreenTempLw, out);
+  }
+
+  public static float toScreenspace(final float worldspaceX, final float worldspaceY, final float worldspaceZ, final GsCOORDINATE2 transforms, final Vector2f out) {
+    GsGetLw(transforms, toScreenTempLw);
+    return toScreenspace(worldspaceX, worldspaceY, worldspaceZ, toScreenTempLw, out);
   }
 }
