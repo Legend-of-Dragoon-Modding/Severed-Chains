@@ -130,7 +130,7 @@ public final class FullScreenEffects {
         case 3, 4 -> drawFullScreenRect(colour, Translucency.B_PLUS_F);
 
         case 5 -> {
-          final int maxX = (int)((Math.max(RENDERER.getNativeWidth(), (float)RENDERER.getRenderWidth() / RENDERER.getRenderHeight() * displayHeight_1f8003e4) + 39) / 40);
+          final int maxX = (int)((Math.max(RENDERER.getNativeWidth(), RENDERER.getRenderAspectRatio() * displayHeight_1f8003e4) + 39) / 40);
           for(int x = 0; x < maxX; x++) {
             //LAB_800138f8
             for(int y = 0; y < 6; y++) {
@@ -140,7 +140,7 @@ public final class FullScreenEffects {
         }
 
         case 6 -> {
-          final int maxX = (int)((Math.max(RENDERER.getNativeWidth(), (float)RENDERER.getRenderWidth() / RENDERER.getRenderHeight() * displayHeight_1f8003e4) + 39) / 40);
+          final int maxX = (int)((Math.max(RENDERER.getNativeWidth(), RENDERER.getRenderAspectRatio() * displayHeight_1f8003e4) + 39) / 40);
           for(int x = 0; x < maxX; x++) {
             //LAB_80013950
             for(int y = 0; y < 6; y++) {
@@ -157,7 +157,7 @@ public final class FullScreenEffects {
   @Method(0x80013c3cL)
   public static void drawFullScreenRect(final int colour, final Translucency transMode) {
     // Make sure effect fills the whole screen
-    final float fullWidth = Math.max(RENDERER.getNativeWidth(), (float)RENDERER.getRenderWidth() / RENDERER.getRenderHeight() * displayHeight_1f8003e4 * 1.1f);
+    final float fullWidth = Math.max(RENDERER.getNativeWidth(), RENDERER.getRenderAspectRatio() * displayHeight_1f8003e4 * 1.1f);
     fullScreenEffect_800bb140.transforms
       .scaling(fullWidth, displayHeight_1f8003e4, 1.0f)
       .translate(0.0f, 0.0f, 120.0f)
