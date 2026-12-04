@@ -83,11 +83,7 @@ public class Gte {
       final long mac0 = this.setMAC0((long)(n * 0xffffef9e + 0x1400000));
       final long IR0 = mac0 >> 12;
 
-      if(IR0 < 0) {
-        this.FLAG |= 0x1000L;
-      }
-
-      if(IR0 > 0x1000) {
+      if(IR0 < 0 || IR0 > 0x1000) {
         this.FLAG |= 0x1000L;
       }
     }
@@ -118,15 +114,10 @@ public class Gte {
   }
 
   /** Data register 0/1, 2/3, 4/5 */
-  public void setVertex(final int index, final float x, final float y, final float z) {
-    this.V[index].x = x;
-    this.V[index].y = y;
-    this.V[index].z = z;
-  }
-
-  /** Data register 0/1, 2/3, 4/5 */
   public void setVertex(final int index, final Vector3f vert) {
-    this.setVertex(index, vert.x, vert.y, vert.z);
+    this.V[index].x = vert.x;
+    this.V[index].y = vert.y;
+    this.V[index].z = vert.z;
   }
 
   /** Data register 12, 13, 14, 15 */
@@ -212,21 +203,12 @@ public class Gte {
   }
 
   /** 0x1 RTPS - perspective transform single, 12-bit fraction */
-  public void perspectiveTransform() {
+  public void perspectiveTransform(final Vector3f v0) {
+    this.setVertex(0, v0);
+
     this.startCommand();
     this.RTPS(0, true);
     this.endCommand();
-  }
-
-  /** 0x1 RTPS - perspective transform single, 12-bit fraction */
-  public void perspectiveTransform(final Vector3f v0) {
-    this.perspectiveTransform(v0.x, v0.y, v0.z);
-  }
-
-  /** 0x1 RTPS - perspective transform single, 12-bit fraction */
-  public void perspectiveTransform(final float x, final float y, final float z) {
-    this.setVertex(0, x, y, z);
-    this.perspectiveTransform();
   }
 
   private final Vector3f colourTemp = new Vector3f();

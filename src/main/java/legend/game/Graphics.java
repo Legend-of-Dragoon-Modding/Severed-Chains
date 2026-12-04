@@ -677,14 +677,6 @@ public final class Graphics {
     }
   }
 
-  /** Returns Z */
-  @Method(0x8003f900L)
-  public static float perspectiveTransform(final Vector3f worldCoords, final Vector2f screenCoords) {
-    GTE.perspectiveTransform(worldCoords);
-    screenCoords.set(GTE.getScreenX(2), GTE.getScreenY(2));
-    return GTE.getScreenZ(3) / 4.0f;
-  }
-
   /**
    * <p>Perform coordinate and perspective transformation for 4 vertices.</p>
    *
