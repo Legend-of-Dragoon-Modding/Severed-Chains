@@ -28,7 +28,6 @@ import static legend.core.GameEngine.GTE;
 import static legend.core.GameEngine.RENDERER;
 import static legend.core.MathHelper.flEq;
 import static legend.game.Graphics.GetTPage;
-import static legend.game.Graphics.GsGetLs;
 import static legend.game.Graphics.GsGetLw;
 import static legend.game.Graphics.lightColourMatrix_800c3508;
 import static legend.game.Graphics.lightDirectionMatrix_800c34e8;
@@ -226,9 +225,6 @@ public class AttachedSobjEffect {
           inst.tick_04 = 0;
           inst.maxTicks_06 = data.maxTicks_38;
 
-          GsGetLs(model.coord2_14, inst.transforms);
-          GTE.setTransforms(inst.transforms);
-
           Transformations.toScreenspace(-data.size_28, 0.0f, -data.size_28, model.coord2_14, inst.sxy0_20);
           Transformations.toScreenspace( data.size_28, 0.0f, -data.size_28, model.coord2_14, inst.sxy1_28);
           Transformations.toScreenspace(-data.size_28, 0.0f,  data.size_28, model.coord2_14, inst.sxy2_30);
@@ -274,9 +270,6 @@ public class AttachedSobjEffect {
       if(trailData.countSegments_01 < trailData.maxCountSegments_00) {
         final LawPodTrailSegment34 segment = this.lawPodTrail_800d4f90.get();
         TrailSegmentVertices14 newVerts = segment.endpointVerts23_28;
-
-        final MV transforms = new MV();
-        GsGetLs(model.coord2_14, transforms);
 
         final float z0 = Transformations.toScreenspace(-trailData.width_08, 0.0f, 0.0f, model.coord2_14, this.lawPodScreenspace);
         newVerts.vert0_00.x = this.lawPodScreenspace.x;
