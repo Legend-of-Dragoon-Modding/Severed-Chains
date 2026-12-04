@@ -7,6 +7,8 @@ import org.joml.Vector2f;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
 
+import javax.annotation.Nullable;
+
 import static legend.core.GameEngine.GTE;
 import static legend.core.GameEngine.RENDERER;
 import static legend.game.Graphics.GsGetLw;
@@ -18,23 +20,23 @@ public final class Transformations {
   private static final Matrix4f toScreenTempMat = new Matrix4f();
   private static final MV toScreenTempMv = new MV();
 
-  public static float toScreenspace(final Vector3f worldspaceCoord, final Vector2f out) {
+  public static float toScreenspace(final Vector3f worldspaceCoord, @Nullable final Vector2f out) {
     toScreenTempMv.identity();
     toScreenTempMv.transfer.zero();
     return toScreenspace(worldspaceCoord, toScreenTempMv, out);
   }
 
-  public static float toScreenspace(final Vector3f worldspaceCoord, final MV transforms, final Vector2f out) {
+  public static float toScreenspace(final Vector3f worldspaceCoord, final MV transforms, @Nullable final Vector2f out) {
     return toScreenspace(worldspaceCoord.x, worldspaceCoord.y, worldspaceCoord.z, transforms, out);
   }
 
-  public static float toScreenspace(final float worldspaceX, final float worldspaceY, final float worldspaceZ, final Vector2f out) {
+  public static float toScreenspace(final float worldspaceX, final float worldspaceY, final float worldspaceZ, @Nullable final Vector2f out) {
     toScreenTempMv.identity();
     toScreenTempMv.transfer.zero();
     return toScreenspace(worldspaceX, worldspaceY, worldspaceZ, toScreenTempMv, out);
   }
 
-  public static float toScreenspace(final float worldspaceX, final float worldspaceY, final float worldspaceZ, final MV transforms, final Vector2f out) {
+  public static float toScreenspace(final float worldspaceX, final float worldspaceY, final float worldspaceZ, final MV transforms, @Nullable final Vector2f out) {
     toScreenTempMat.set(transforms).setTranslation(transforms.transfer);
 
     toScreenTempVec
@@ -44,18 +46,24 @@ public final class Transformations {
       .mul(RENDERER.getPerspectiveProjection())
     ;
 
-    out.set(toScreenTempVec.x / toScreenTempVec.w / 2 * (RENDERER.getNativeWidth() * RENDERER.getRenderAspectRatio() / RENDERER.getNativeAspectRatio()) + GTE.getScreenOffsetX(), (-toScreenTempVec.y / toScreenTempVec.w / 2) * RENDERER.getNativeHeight() + GTE.getScreenOffsetY());
+    if(out != null) {
+      out.set(
+        GTE.getScreenOffsetX() + toScreenTempVec.x / toScreenTempVec.w / 2 * (RENDERER.getNativeWidth() * RENDERER.getRenderAspectRatio() / RENDERER.getNativeAspectRatio()),
+        GTE.getScreenOffsetY() + -toScreenTempVec.y / toScreenTempVec.w / 2 * RENDERER.getNativeHeight()
+      );
+    }
+
     return toScreenTempVec.z;
   }
 
   private static final MV toScreenTempLw = new MV();
 
-  public static float toScreenspace(final Vector3f worldspaceCoord, final GsCOORDINATE2 transforms, final Vector2f out) {
+  public static float toScreenspace(final Vector3f worldspaceCoord, final GsCOORDINATE2 transforms, @Nullable final Vector2f out) {
     GsGetLw(transforms, toScreenTempLw);
     return toScreenspace(worldspaceCoord, toScreenTempLw, out);
   }
 
-  public static float toScreenspace(final float worldspaceX, final float worldspaceY, final float worldspaceZ, final GsCOORDINATE2 transforms, final Vector2f out) {
+  public static float toScreenspace(final float worldspaceX, final float worldspaceY, final float worldspaceZ, final GsCOORDINATE2 transforms, @Nullable final Vector2f out) {
     GsGetLw(transforms, toScreenTempLw);
     return toScreenspace(worldspaceX, worldspaceY, worldspaceZ, toScreenTempLw, out);
   }
