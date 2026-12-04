@@ -388,6 +388,19 @@ public class RenderEngine {
   }
 
   public void updateProjections() {
+    if(CONFIG.getConfig(WIDESCREEN_MODE_CONFIG.get()) == WidescreenMode.WIDESCREEN) {
+      // window aspect ratio multiplied by retail width stretch amount
+      this.renderAspectRatio = (this.window.getWidth() * this.mainBatch.nativeWidth) / (this.window.getHeight() * 320.0f);
+    } else {
+      this.renderAspectRatio = this.getNativeAspectRatio();
+    }
+
+    // Force the internal resolution to an even multiple of 240 to fix lines in the UI
+    this.renderHeight = MathHelper.nextMultiple(this.renderHeight, 240);
+    this.renderWidth = (int)(this.renderHeight * this.renderAspectRatio);
+
+    this.api.resize(this.renderWidth, this.renderHeight);
+
     this.mainBatch.updateProjections();
   }
 
@@ -770,7 +783,15 @@ public class RenderEngine {
         }
 
         // draw final screen quad
-        this.api.viewport(0, 0, this.window.getWidth(), this.window.getHeight());
+        int offsetX = 0;
+
+        if(CONFIG.getConfig(WIDESCREEN_MODE_CONFIG.get()) == WidescreenMode.ORIGINAL) {
+          final float width = this.window.getHeight() * 4.0f / 3.0f;
+          offsetX = (int)(this.window.getWidth() - width) / 2;
+        }
+
+        this.api.viewport(offsetX, 0, this.window.getWidth() - offsetX * 2, this.window.getHeight());
+
         this.renderTextures[this.renderBufferIndex].use();
         postQuad.draw();
 
@@ -1188,16 +1209,7 @@ public class RenderEngine {
   }
 
   private void pre() {
-    if(CONFIG.getConfig(WIDESCREEN_MODE_CONFIG.get()) == WidescreenMode.ORIGINAL) {
-      final float expectedAspect = (float)this.mainBatch.nativeWidth / this.mainBatch.nativeHeight;
-      final int expectedHeight = this.renderHeight;
-      final int expectedWidth = Math.round(expectedHeight * expectedAspect);
-      final int offset = (this.renderWidth - expectedWidth) / 2;
-
-      this.api.viewport(offset, 0, expectedWidth, expectedHeight);
-    } else {
-      this.api.viewport(0, 0, this.renderWidth, this.renderHeight);
-    }
+    this.api.viewport(0, 0, this.renderWidth, this.renderHeight);
 
     // Update global transforms (default to 3D)
     this.setProjectionMode(ProjectionMode._3D);
@@ -1232,7 +1244,7 @@ public class RenderEngine {
   }
 
   private void onResize(final Window window, final int width, final int height) {
-    if(width == 0 && height == 0) {
+    if(width == 0 || height == 0) {
       return;
     }
 
@@ -1240,20 +1252,10 @@ public class RenderEngine {
 
     final Resolution res = CONFIG.getConfig(RESOLUTION_CONFIG.get());
     if(res == Resolution.NATIVE) {
-      this.renderWidth = (int)(width * (this.mainBatch.nativeWidth / 320.0f));
       this.renderHeight = height;
     } else {
-      this.renderWidth = (int)((float)res.verticalResolution / height * width * (this.mainBatch.nativeWidth / 320.0f));
       this.renderHeight = res.verticalResolution;
     }
-
-    this.renderAspectRatio = (float)this.renderWidth / (float)this.renderHeight;
-
-    // Force the internal resolution to an even multiple of 240 to fix lines in the UI
-    this.renderHeight = MathHelper.nextMultiple(this.renderHeight, 240);
-    this.renderWidth = (int)(this.renderHeight * this.renderAspectRatio);
-
-    this.api.resize(this.renderWidth, this.renderHeight);
 
     // Projections
     this.updateProjections();

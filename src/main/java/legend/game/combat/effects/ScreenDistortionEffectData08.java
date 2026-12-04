@@ -63,7 +63,7 @@ public class ScreenDistortionEffectData08 implements Effect<EffectManagerParams.
     final float rowLimit = (int)(manager.params_10.scale_16.z * 0x1000) * 15 >> 9;
 
     final float fullWidth;
-    if(CONFIG.getConfig(CoreMod.WIDESCREEN_MODE_CONFIG.get()) != WidescreenMode.STRETCHED) {
+    if(CONFIG.getConfig(CoreMod.WIDESCREEN_MODE_CONFIG.get()) == WidescreenMode.WIDESCREEN) {
       fullWidth = Math.max(displayWidth_1f8003e0, RENDERER.window().getWidth() / (float)RENDERER.window().getHeight() * displayHeight_1f8003e4);
     } else {
       fullWidth = displayWidth_1f8003e0;
@@ -144,7 +144,7 @@ public class ScreenDistortionEffectData08 implements Effect<EffectManagerParams.
 
     // Make sure effect fills the whole screen
     final float fullWidth;
-    if(CONFIG.getConfig(CoreMod.WIDESCREEN_MODE_CONFIG.get()) != WidescreenMode.STRETCHED) {
+    if(CONFIG.getConfig(CoreMod.WIDESCREEN_MODE_CONFIG.get()) == WidescreenMode.WIDESCREEN) {
       fullWidth = Math.max(displayWidth_1f8003e0, RENDERER.window().getWidth() / (float)RENDERER.window().getHeight() * displayHeight_1f8003e4);
     } else {
       fullWidth = displayWidth_1f8003e0;

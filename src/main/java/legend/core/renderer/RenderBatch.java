@@ -120,12 +120,11 @@ public class RenderBatch {
 
       this.perspectiveProjection.setPerspectiveLH(this.fieldOfView, renderRatio / pixelAspectCorrection, 0.1f, 1000000.0f);
       this.perspectiveProjection.negateY();
-    } else if(widescreenMode == WidescreenMode.ORIGINAL || widescreenMode == WidescreenMode.STRETCHED) {
-      final float ratio = this.nativeAspect;
+    } else {
       this.orthographicProjection.setOrthoLH(0.0f, this.nativeWidth, this.nativeHeight, 0.0f, 0.0f, 1000000.0f);
       this.widescreenOrthoOffsetX = 0.0f;
 
-      this.perspectiveProjection.setPerspectiveLH(this.fieldOfView, ratio, 0.1f, 1000000.0f);
+      this.perspectiveProjection.setPerspectiveLH(this.fieldOfView, this.nativeAspect, 0.1f, 1000000.0f);
       this.perspectiveProjection.negateY();
     }
   }

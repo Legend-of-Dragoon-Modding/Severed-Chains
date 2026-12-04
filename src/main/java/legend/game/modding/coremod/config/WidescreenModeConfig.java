@@ -20,6 +20,6 @@ public class WidescreenModeConfig extends EnumConfigEntry<WidescreenMode> {
 
   @Override
   public void onChange(final ConfigCollection configCollection, final WidescreenMode oldValue, final WidescreenMode newValue) {
-    RENDERER.updateProjections();
+    RENDERER.updateResolution();
   }
 }

@@ -2,17 +2,14 @@ package legend.core;
 
 import legend.core.gte.GsCOORDINATE2;
 import legend.core.gte.MV;
-import legend.core.renderer.WidescreenMode;
 import org.joml.Matrix4f;
 import org.joml.Vector2f;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
 
-import static legend.core.GameEngine.CONFIG;
 import static legend.core.GameEngine.GTE;
 import static legend.core.GameEngine.RENDERER;
 import static legend.game.Graphics.GsGetLw;
-import static legend.game.modding.coremod.CoreMod.WIDESCREEN_MODE_CONFIG;
 
 public final class Transformations {
   private Transformations() { }
@@ -28,14 +25,7 @@ public final class Transformations {
     toScreenTempVec.mul(RENDERER.camera().getView());
     toScreenTempVec.mul(RENDERER.getPerspectiveProjection());
 
-    final float renderAspect;
-    if(CONFIG.getConfig(WIDESCREEN_MODE_CONFIG.get()) == WidescreenMode.WIDESCREEN) {
-      renderAspect = RENDERER.getRenderAspectRatio();
-    } else {
-      renderAspect = RENDERER.getNativeAspectRatio();
-    }
-
-    out.set(toScreenTempVec.x / toScreenTempVec.w / 2 * (RENDERER.getNativeWidth() * renderAspect / RENDERER.getNativeAspectRatio()) + GTE.getScreenOffsetX(), (-toScreenTempVec.y / toScreenTempVec.w / 2) * RENDERER.getNativeHeight() + GTE.getScreenOffsetY());
+    out.set(toScreenTempVec.x / toScreenTempVec.w / 2 * (RENDERER.getNativeWidth() * RENDERER.getRenderAspectRatio() / RENDERER.getNativeAspectRatio()) + GTE.getScreenOffsetX(), (-toScreenTempVec.y / toScreenTempVec.w / 2) * RENDERER.getNativeHeight() + GTE.getScreenOffsetY());
   }
 
   private static final MV toScreenTempLw = new MV();

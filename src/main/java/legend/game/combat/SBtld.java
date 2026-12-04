@@ -258,12 +258,12 @@ public final class SBtld {
       final float offset;
 
       // Make sure effect fills the whole screen
-      if(CONFIG.getConfig(WIDESCREEN_MODE_CONFIG.get()) == WidescreenMode.STRETCHED) {
+      if(CONFIG.getConfig(WIDESCREEN_MODE_CONFIG.get()) == WidescreenMode.WIDESCREEN) {
+        width = Math.round(RENDERER.getLastFrame().width / ((float)RENDERER.getLastFrame().height / RENDERER.getNativeHeight())) + 1 & ~1;
+        offset = width - RENDERER.getNativeWidth();
+      } else {
         width = dissolveDisplayWidth;
         offset = 0.0f;
-      } else {
-        width = RENDERER.getLastFrame().width / ((float)RENDERER.getLastFrame().height / RENDERER.getNativeHeight());
-        offset = width - RENDERER.getNativeWidth();
       }
 
       final int numberOfBlocksY = displayHeight_1f8003e4 / 8;
@@ -307,7 +307,7 @@ public final class SBtld {
           RENDERER.queueOrthoModel(dissolveSquare, dissolveTransforms, QueuedModelStandard.class)
             .uvOffset((float)u / dissolveDisplayWidth, (displayHeight_1f8003e4 - v) / (float)displayHeight_1f8003e4)
             .texture(RENDERER.getLastFrame())
-            .monochrome((dissolveDarkening_800bd700.brightnessAccumulator_08 >> 8) / 128.0f);
+            .monochrome(dissolveDarkening_800bd700.brightnessAccumulator_08);
 
           offsetX += 8;
         }
@@ -331,19 +331,19 @@ public final class SBtld {
     final float offset;
 
     // Make sure effect fills the whole screen
-    if(CONFIG.getConfig(WIDESCREEN_MODE_CONFIG.get()) == WidescreenMode.STRETCHED) {
-      width = dissolveDisplayWidth;
-      offset = 0.0f;
-    } else {
+    if(CONFIG.getConfig(WIDESCREEN_MODE_CONFIG.get()) == WidescreenMode.WIDESCREEN) {
       width = Math.round(RENDERER.getLastFrame().width / ((float)RENDERER.getLastFrame().height / RENDERER.getNativeHeight())) + 1 & ~1;
       offset = width - RENDERER.getNativeWidth();
+    } else {
+      width = dissolveDisplayWidth;
+      offset = 0.0f;
     }
 
     darkeningTransforms.transfer.set(-offset / 2.0f, 0.0f, 25.0f);
     darkeningTransforms.scaling(width, displayHeight_1f8003e4, 1.0f);
     RENDERER.queueOrthoModel(RENDERER.renderBufferQuad, darkeningTransforms, QueuedModelStandard.class)
       .texture(RENDERER.getLastFrame())
-      .monochrome(Math.clamp((int)(dissolveDarkening_800bd700.brightnessAccumulator_08 * 1.1f) >> 8, 0x80 - 2 * vsyncMode_8007a3b8, 0x80) / 128.0f);
+      .monochrome(dissolveDarkening_800bd700.brightnessAccumulator_08);
   }
 
   @Method(0x8001c4ecL)
@@ -354,7 +354,7 @@ public final class SBtld {
     _800bd740 = 2;
     dissolveDarkening_800bd700.active_00 = false;
     dissolveDarkening_800bd700.framesRemaining_04 = 0;
-    dissolveDarkening_800bd700.brightnessAccumulator_08 = 0x8000;
+    dissolveDarkening_800bd700.brightnessAccumulator_08 = 1.0f;
     dissolveIterationsPerformed_800bd714 = 0;
     dissolveRowCount_800bd710 = 0;
     battleDissolveTicks = 0;
@@ -374,8 +374,8 @@ public final class SBtld {
   public static void setBattleDissolveDarkeningMetrics(final boolean active, final int frames) {
     dissolveDarkening_800bd700.active_00 = active;
     dissolveDarkening_800bd700.framesRemaining_04 = frames;
-    dissolveDarkening_800bd700.brightnessAccumulator_08 = 0x8000;
-    dissolveDarkening_800bd700.brightnessStep_0c = 0x8000 / frames;
+    dissolveDarkening_800bd700.brightnessAccumulator_08 = 1.0f;
+    dissolveDarkening_800bd700.brightnessStep_0c = 0.1f / frames;
   }
 
   @Method(0x8001c5bcL)

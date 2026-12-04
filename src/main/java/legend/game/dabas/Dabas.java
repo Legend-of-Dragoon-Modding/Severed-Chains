@@ -81,6 +81,7 @@ public class Dabas implements DabasInterface {
   public void setTicker(final Runnable ticker) {
     if(this.oldRenderer == null) {
       this.oldRenderer = RENDERER.setRenderCallback(this::tick);
+      this.oldWidescreenMode = CONFIG.getConfig(WIDESCREEN_MODE_CONFIG.get());
       this.oldFps = RENDERER.window().getFpsLimit();
       this.oldProjectionSize.set(RENDERER.getNativeWidth(), RENDERER.getNativeHeight());
       this.oldClearColour.set(clearRed_8007a3a8, clearGreen_800bb104, clearBlue_800babc0);
