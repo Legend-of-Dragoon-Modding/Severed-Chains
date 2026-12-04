@@ -109,7 +109,7 @@ public class GlApi implements RenderApi {
   private boolean backfaceCulling;
 
   private RenderBatch batch;
-  private WidescreenMode widescreenMode;
+  private boolean widescreen;
   private float widthMultiplier;
   private float heightMultiplier;
   private int renderWidth;
@@ -300,7 +300,7 @@ public class GlApi implements RenderApi {
   @Override
   public void initBatch(final RenderBatch batch) {
     this.batch = batch;
-    this.widescreenMode = WIDESCREEN_MODE_CONFIG.isValid() ? CONFIG.getConfig(WIDESCREEN_MODE_CONFIG.get()) : WidescreenMode.WIDESCREEN;
+    this.widescreen = WIDESCREEN_MODE_CONFIG.isValid() && CONFIG.getConfig(WIDESCREEN_MODE_CONFIG.get()) == WidescreenMode.WIDESCREEN;
     this.widthMultiplier = (float)this.renderWidth / batch.nativeWidth;
     this.heightMultiplier = (float)this.renderHeight / batch.nativeHeight;
 
@@ -360,23 +360,10 @@ public class GlApi implements RenderApi {
     this.tempScissorRect.set(worldScissor.x, this.renderHeight - (worldScissor.y + worldScissor.h), worldScissor.w, worldScissor.h);
 
     if(modelScissor.w != 0 || modelScissor.h != 0) {
-      if(this.widescreenMode == WidescreenMode.WIDESCREEN) {
+      if(this.widescreen) {
         this.tempScissorRect.subregion(Math.round((modelScissor.x + this.batch.widescreenOrthoOffsetX) * this.heightMultiplier), this.renderHeight - Math.round((modelScissor.y + modelScissor.h) * this.heightMultiplier), Math.round(modelScissor.w * this.heightMultiplier), Math.round(modelScissor.h * this.heightMultiplier));
       } else {
-        final float offset;
-        final float w;
-
-        if(this.widescreenMode == WidescreenMode.ORIGINAL) {
-          final float ratio = (float)this.renderWidth / this.renderHeight;
-          final float adjustedW = this.batch.nativeHeight * ratio;
-          offset = (adjustedW - this.batch.nativeWidth) / 2.0f;
-          w = this.heightMultiplier;
-        } else {
-          offset = this.batch.widescreenOrthoOffsetX;
-          w = this.widthMultiplier;
-        }
-
-        this.tempScissorRect.subregion(Math.round((modelScissor.x + offset) * w), this.renderHeight - Math.round((modelScissor.y + modelScissor.h) * this.heightMultiplier), Math.round(modelScissor.w * w), Math.round(modelScissor.h * this.heightMultiplier));
+        this.tempScissorRect.subregion(Math.round((modelScissor.x + this.batch.widescreenOrthoOffsetX) * this.widthMultiplier), this.renderHeight - Math.round((modelScissor.y + modelScissor.h) * this.heightMultiplier), Math.round(modelScissor.w * this.widthMultiplier), Math.round(modelScissor.h * this.heightMultiplier));
       }
     }
 
