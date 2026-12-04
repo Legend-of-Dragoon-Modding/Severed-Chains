@@ -1398,7 +1398,6 @@ public class SMap extends EngineState<SMap> {
       final Model124 playerModel = player.model_00;
 
       deltaMovement.set(deltaX, deltaY, deltaZ);
-      GTE.setTransforms(worldToScreenMatrix_800c3548);
       this.transformToWorldspace(worldspaceDeltaMovement, deltaMovement);
 
       final int collidedPrimitiveIndex = this.collisionGeometry_800cbe08.checkCollision(player.sobjIndex_12e != 0, playerModel.coord2_14, worldspaceDeltaMovement, true);
@@ -1628,7 +1627,6 @@ public class SMap extends EngineState<SMap> {
       //LAB_800dee9c
       //LAB_800deea0
       deltaMovement.set(deltaX, deltaY, deltaZ);
-      GTE.setTransforms(worldToScreenMatrix_800c3548);
       this.transformToWorldspace(movement, deltaMovement);
 
       this.collisionGeometry_800cbe08.checkCollision(sobj.sobjIndex_12e != 0, model.coord2_14, movement, true);
@@ -2009,7 +2007,6 @@ public class SMap extends EngineState<SMap> {
   @ScriptParam(direction = ScriptParam.Direction.IN, type = ScriptParam.Type.INT, name = "z", description = "The new camera Z position")
   @Method(0x800df6a4L)
   private FlowControl scriptSetCameraPos(final RunningScript<?> script) {
-    GTE.setTransforms(worldToScreenMatrix_800c3548);
     this.setCameraPos(3 - vsyncMode_8007a3b8, new Vector3f().set(script.params_20[0].get(), script.params_20[1].get(), script.params_20[2].get())); // Retail bugfix - these were all 0
 
     //LAB_800df744
@@ -2942,7 +2939,6 @@ public class SMap extends EngineState<SMap> {
     final Model124 model = sobj.model_00;
 
     if(sobj.cameraAttached_178) {
-      GTE.setTransforms(worldToScreenMatrix_800c3548);
       this.setCameraPos(1, model.coord2_14.coord.transfer);
     }
 
@@ -3051,8 +3047,6 @@ public class SMap extends EngineState<SMap> {
   private void renderCollisionDebug(final ScriptState<SubmapObject210> state, final SubmapObject210 sobj) {
     final Model124 model = sobj.model_00;
 
-    GTE.setTransforms(worldToScreenMatrix_800c3548);
-
     final Vector2f v0 = new Vector2f();
     final Vector2f v1 = new Vector2f();
 
@@ -3072,8 +3066,8 @@ public class SMap extends EngineState<SMap> {
     }
 
     if(sobj.movementType_170 != 0) {
-      this.transformVertex(v0, sobj.model_00.coord2_14.coord.transfer);
-      this.transformVertex(v1, sobj.movementDestination_138);
+      Transformations.toScreenspace(sobj.model_00.coord2_14.coord.transfer, v0);
+      Transformations.toScreenspace(sobj.movementDestination_138, v1);
       this.queueMovementLinePacket(v0, v1, 0.5f, 0.0f, 0.5f);
     }
   }
@@ -3090,8 +3084,8 @@ public class SMap extends EngineState<SMap> {
     }
 
     final Vector3f coord = new Vector3f().set(model.coord2_14.coord.transfer).add(reachX, 0.0f, reachZ);
-    this.transformVertex(v0, coord.sub(size / 2.0f, 0.0f, size / 2.0f));
-    this.transformVertex(v1, coord.add(size, 0.0f, size));
+    Transformations.toScreenspace(coord.sub(size / 2.0f, 0.0f, size / 2.0f), v0);
+    Transformations.toScreenspace(coord.add(size, 0.0f, size), v1);
   }
 
   private void queueCollisionRectPacket(final Vector2f v0, final Vector2f v1, final float r, final float g, final float b) {
@@ -3363,7 +3357,6 @@ public class SMap extends EngineState<SMap> {
       if((sobj.flags_190 & 0x1) != 0) { // Is player
         final Vector3f sp0x18 = new Vector3f();
         sp0x18.set(sobj.movementStep_148).mul(2.0f / vsyncMode_8007a3b8);
-        GTE.setTransforms(worldToScreenMatrix_800c3548);
         this.transformToWorldspace(movement, sp0x18);
       } else {
         //LAB_800e2134
@@ -4642,12 +4635,6 @@ public class SMap extends EngineState<SMap> {
     }
   }
 
-  @Method(0x800e7f00L)
-  private void transformVertex(final Vector2f out, final Vector3f v0) {
-    GTE.perspectiveTransform(v0);
-    out.set(GTE.getScreenX(2), GTE.getScreenY(2));
-  }
-
   @ScriptDescription("Sets collision metrics for a submap object (collision type unknown)")
   @ScriptParam(direction = ScriptParam.Direction.IN, type = ScriptParam.Type.INT, name = "sobjIndex", description = "The SubmapObject210 script index")
   @ScriptParam(direction = ScriptParam.Direction.IN, type = ScriptParam.Type.INT, name = "horizontalSize", description = "The horizontal collision size")
@@ -4675,7 +4662,7 @@ public class SMap extends EngineState<SMap> {
   @Method(0x800e8104L)
   private void setCameraPos(final int latchTicks, final Vector3f cameraPos) {
     this.offset.set(this.screenOffsetDest);
-    this.transformVertex(this.transformed, cameraPos);
+    Transformations.toScreenspace(cameraPos, this.transformed);
     this.submap.calcGoodScreenOffset(this.transformed.x, this.transformed.y, this.offset);
 
     //LAB_800e8164
@@ -4687,8 +4674,6 @@ public class SMap extends EngineState<SMap> {
   private void initCamera(final int cameraCollisionPrimitiveIndex) {
     this.screenOffsetLatch_800cbd38 = this.addLatch();
     this.geomOffsetLatch_800cbd3c = this.addLatch();
-
-    GTE.setTransforms(worldToScreenMatrix_800c3548);
 
     final Vector3f pos = new Vector3f();
     this.collisionGeometry_800cbe08.getMiddleOfCollisionPrimitive(cameraCollisionPrimitiveIndex, pos);
