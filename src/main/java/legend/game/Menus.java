@@ -2,11 +2,11 @@ package legend.game;
 
 import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
 import legend.core.MathHelper;
-import legend.core.renderer.QueuedModelStandard;
 import legend.core.gpu.Rect4i;
 import legend.core.gte.MV;
 import legend.core.memory.Method;
 import legend.core.renderer.DepthComparator;
+import legend.core.renderer.QueuedModelStandard;
 import legend.core.renderer.Translucency;
 import legend.game.inventory.WhichMenu;
 import legend.game.inventory.screens.MainMenuScreen;
@@ -33,7 +33,6 @@ import static legend.core.GameEngine.SCRIPTS;
 import static legend.game.EngineStates.currentEngineState_8004dd04;
 import static legend.game.FullScreenEffects.startFadeEffect;
 import static legend.game.Graphics.displayWidth_1f8003e0;
-import static legend.game.Graphics.renderMode;
 import static legend.game.Graphics.resizeDisplay;
 import static legend.game.Graphics.vsyncMode_8007a3b8;
 import static legend.game.SItem.menuStack;
@@ -69,7 +68,6 @@ public final class Menus {
 
     managedRenderables_800bdc5c.clear();
     resizeDisplay(384, 240);
-    renderMode = EngineState.RenderMode.LEGACY;
     textZ_800bdf00 = 33;
 
     whichMenu_800bdc38 = destMenu;

@@ -109,10 +109,6 @@ public abstract class EngineState<T extends EngineState<T>> {
     return true;
   }
 
-  public RenderMode getRenderMode() {
-    return RenderMode.PERSPECTIVE;
-  }
-
   public void inputActionPressed(final InputAction action, final boolean repeat) {
 
   }
@@ -174,11 +170,4 @@ public abstract class EngineState<T extends EngineState<T>> {
   }
 
   public abstract GsRVIEW2 getCamera();
-
-  public enum RenderMode {
-    /** Used by submaps and title screen, pseudo-perspective using orthographic projection with H division */
-    LEGACY,
-    /** True perspective */
-    PERSPECTIVE,
-  }
 }

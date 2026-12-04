@@ -14,15 +14,13 @@ import legend.core.renderer.RenderBatch;
 import legend.core.renderer.Shader;
 import legend.core.renderer.ShaderOptions;
 import legend.core.renderer.ShaderUniformBuffer;
-import legend.core.renderer.SubmapWidescreenMode;
 import legend.core.renderer.Texture;
 import legend.core.renderer.TextureDataFormat;
 import legend.core.renderer.TextureDataType;
 import legend.core.renderer.TextureInternalFormat;
 import legend.core.renderer.Translucency;
 import legend.core.renderer.VertexOrder;
-import legend.game.EngineState;
-import legend.game.modding.coremod.CoreMod;
+import legend.core.renderer.WidescreenMode;
 import legend.game.ui.GameOverlay;
 import org.apache.logging.log4j.Level;
 import org.apache.logging.log4j.LogManager;
@@ -40,6 +38,7 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 
 import static legend.core.GameEngine.CONFIG;
+import static legend.game.modding.coremod.CoreMod.WIDESCREEN_MODE_CONFIG;
 import static org.lwjgl.opengl.GL11C.GL_ALWAYS;
 import static org.lwjgl.opengl.GL11C.GL_BLEND;
 import static org.lwjgl.opengl.GL11C.GL_COLOR_BUFFER_BIT;
@@ -111,8 +110,8 @@ public class GlApi implements RenderApi {
 
   private RenderBatch batch;
   private boolean widescreen;
-  private float w;
-  private float h;
+  private float widthMultiplier;
+  private float heightMultiplier;
   private int renderWidth;
   private int renderHeight;
 
@@ -301,9 +300,9 @@ public class GlApi implements RenderApi {
   @Override
   public void initBatch(final RenderBatch batch) {
     this.batch = batch;
-    this.widescreen = batch.getRenderMode() == EngineState.RenderMode.PERSPECTIVE && CoreMod.ALLOW_WIDESCREEN_CONFIG.isValid() && CONFIG.getConfig(CoreMod.ALLOW_WIDESCREEN_CONFIG.get()) || batch.getRenderMode() == EngineState.RenderMode.LEGACY && CoreMod.LEGACY_WIDESCREEN_MODE_CONFIG.isValid() && CONFIG.getConfig(CoreMod.LEGACY_WIDESCREEN_MODE_CONFIG.get()) == SubmapWidescreenMode.EXPANDED;
-    this.w = (float)this.renderWidth / batch.nativeWidth;
-    this.h = (float)this.renderHeight / batch.nativeHeight;
+    this.widescreen = WIDESCREEN_MODE_CONFIG.isValid() && CONFIG.getConfig(WIDESCREEN_MODE_CONFIG.get()) == WidescreenMode.WIDESCREEN;
+    this.widthMultiplier = (float)this.renderWidth / batch.nativeWidth;
+    this.heightMultiplier = (float)this.renderHeight / batch.nativeHeight;
 
     this.backfaceCulling(false);
   }
@@ -362,22 +361,9 @@ public class GlApi implements RenderApi {
 
     if(modelScissor.w != 0 || modelScissor.h != 0) {
       if(this.widescreen) {
-        this.tempScissorRect.subregion(Math.round((modelScissor.x + this.batch.widescreenOrthoOffsetX) * this.h * ((float)this.batch.expectedWidth / this.batch.nativeWidth)), this.renderHeight - Math.round((modelScissor.y + modelScissor.h) * this.h), Math.round(modelScissor.w * this.h * ((float)this.batch.expectedWidth / this.batch.nativeWidth)), Math.round(modelScissor.h * this.h));
+        this.tempScissorRect.subregion(Math.round((modelScissor.x + this.batch.widescreenOrthoOffsetX) * this.heightMultiplier), this.renderHeight - Math.round((modelScissor.y + modelScissor.h) * this.heightMultiplier), Math.round(modelScissor.w * this.heightMultiplier), Math.round(modelScissor.h * this.heightMultiplier));
       } else {
-        final float offset;
-        final float w;
-
-        if(this.batch.getRenderMode() == EngineState.RenderMode.LEGACY && CONFIG.getConfig(CoreMod.LEGACY_WIDESCREEN_MODE_CONFIG.get()) == SubmapWidescreenMode.FORCED_4_3) {
-          final float ratio = (float)this.renderWidth / this.renderHeight;
-          final float adjustedW = this.batch.nativeHeight * ratio;
-          offset = (adjustedW - this.batch.nativeWidth) / 2.0f;
-          w = this.h;
-        } else {
-          offset = this.batch.widescreenOrthoOffsetX;
-          w = this.w;
-        }
-
-        this.tempScissorRect.subregion(Math.round((modelScissor.x + offset) * w), this.renderHeight - Math.round((modelScissor.y + modelScissor.h) * this.h), Math.round(modelScissor.w * w), Math.round(modelScissor.h * this.h));
+        this.tempScissorRect.subregion(Math.round((modelScissor.x + this.batch.widescreenOrthoOffsetX) * this.widthMultiplier), this.renderHeight - Math.round((modelScissor.y + modelScissor.h) * this.heightMultiplier), Math.round(modelScissor.w * this.widthMultiplier), Math.round(modelScissor.h * this.heightMultiplier));
       }
     }
 

@@ -2,7 +2,6 @@ package legend.game;
 
 import legend.core.DebugHelper;
 import legend.core.MathHelper;
-import legend.core.renderer.RenderEngine;
 import legend.core.gpu.Bpp;
 import legend.core.gpu.Gpu;
 import legend.core.gpu.GpuCommandFillVram;
@@ -11,9 +10,10 @@ import legend.core.gpu.Rect4i;
 import legend.core.gte.GsCOORDINATE2;
 import legend.core.gte.MV;
 import legend.core.memory.Method;
+import legend.core.renderer.RenderEngine;
+import legend.core.renderer.Translucency;
 import legend.game.types.GsF_LIGHT;
 import legend.game.types.GsRVIEW2;
-import legend.core.renderer.Translucency;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.joml.Math;
@@ -28,7 +28,6 @@ import java.util.Arrays;
 import static legend.core.GameEngine.GPU;
 import static legend.core.GameEngine.GTE;
 import static legend.core.GameEngine.RENDERER;
-import static legend.game.EngineStates.currentEngineState_8004dd04;
 
 public final class Graphics {
   private Graphics() { }
@@ -54,7 +53,6 @@ public final class Graphics {
 
   public static int width_8004dd34 = 320;
   public static int height_8004dd34 = 240;
-  public static EngineState.RenderMode renderMode = EngineState.RenderMode.LEGACY;
 
   public static int reinitOrderingTableBits_8004dd38 = 14;
 
@@ -128,7 +126,6 @@ public final class Graphics {
 
     //LAB_80013060
     GsInitGraph(width_8004dd34, height_8004dd34);
-    RENDERER.setRenderMode(renderMode);
 
     //LAB_80013080
     setDrawOffset();
@@ -159,10 +156,6 @@ public final class Graphics {
       syncFrame_8004dd3c = Graphics::syncFrame_reinit;
       width_8004dd34 = width;
       height_8004dd34 = height;
-
-      if(currentEngineState_8004dd04 != null) {
-        renderMode = currentEngineState_8004dd04.getRenderMode();
-      }
     }
   }
 
