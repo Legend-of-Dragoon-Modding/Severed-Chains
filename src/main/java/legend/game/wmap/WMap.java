@@ -3,6 +3,7 @@ package legend.game.wmap;
 import de.jcm.discordgamesdk.activity.Activity;
 import legend.core.Config;
 import legend.core.MathHelper;
+import legend.core.Transformations;
 import legend.core.gpu.Bpp;
 import legend.core.gpu.Rect4i;
 import legend.core.gte.GsCOORDINATE2;
@@ -95,14 +96,12 @@ import static legend.game.Graphics.GsGetLw;
 import static legend.game.Graphics.GsInitCoordinate2;
 import static legend.game.Graphics.GsSetFlatLight;
 import static legend.game.Graphics.GsSetRefView2L;
-import static legend.game.Graphics.RotTransPers4;
 import static legend.game.Graphics.clearBlue_800babc0;
 import static legend.game.Graphics.clearGreen_800bb104;
 import static legend.game.Graphics.clearRed_8007a3a8;
 import static legend.game.Graphics.lightColourMatrix_800c3508;
 import static legend.game.Graphics.lightDirectionMatrix_800c34e8;
 import static legend.game.Graphics.orderingTableSize_1f8003c8;
-import static legend.game.Graphics.perspectiveTransform;
 import static legend.game.Graphics.resizeDisplay;
 import static legend.game.Graphics.setProjectionPlaneDistance;
 import static legend.game.Graphics.tmdGp0Tpage_1f8003ec;
@@ -1471,13 +1470,9 @@ public class WMap extends EngineState<WMap> {
     }
 
     //LAB_800d41f8
-    final MV wmapRotation = new MV();
-    this.rotateCoord2(modelAndAnimData.tmdRendering_08.rotations_08[0], modelAndAnimData.tmdRendering_08.coord2s_04[0]);
-    GsGetLs(modelAndAnimData.tmdRendering_08.coord2s_04[0], wmapRotation);
-    GTE.setTransforms(wmapRotation);
-
     final Vector2f playerArrowXy = new Vector2f(); // sxy2
-    perspectiveTransform(modelAndAnimData.coord2_34.coord.transfer, playerArrowXy);
+    this.rotateCoord2(modelAndAnimData.tmdRendering_08.rotations_08[0], modelAndAnimData.tmdRendering_08.coord2s_04[0]);
+    Transformations.toScreenspace(modelAndAnimData.coord2_34.coord.transfer, modelAndAnimData.tmdRendering_08.coord2s_04[0], playerArrowXy);
 
     // Player arrow on map
     final int u = (int)(tickCount_800bb0fc / (3.0f / vsyncMode_8007a3b8)) & 0x7;
@@ -3372,6 +3367,11 @@ public class WMap extends EngineState<WMap> {
     final Vector3f vertex2 = new Vector3f();
     final Vector3f vertex3 = new Vector3f();
 
+    final Vector2f sxy0 = new Vector2f();
+    final Vector2f sxy1 = new Vector2f();
+    final Vector2f sxy2 = new Vector2f();
+    final Vector2f sxy3 = new Vector2f();
+
     final FloatRef deltaScaleFactor = new FloatRef();
     final FloatRef colourScaleFactor = new FloatRef();
 
@@ -3391,9 +3391,9 @@ public class WMap extends EngineState<WMap> {
     }
 
     this.updateQueenFuryWakePositionAndSpread(wakeSpread, modelAndAnimData.currPlayerPos_94);
-    this.rotateCoord2(modelAndAnimData.tmdRendering_08.rotations_08[0], modelAndAnimData.tmdRendering_08.coord2s_04[0]);
-    GsGetLs(modelAndAnimData.tmdRendering_08.coord2s_04[0], transforms);
-    GTE.setTransforms(transforms);
+
+    final GsCOORDINATE2 coord2 = modelAndAnimData.tmdRendering_08.coord2s_04[0];
+    this.rotateCoord2(modelAndAnimData.tmdRendering_08.rotations_08[0], coord2);
 
     final PolyBuilder builder = new PolyBuilder("Queen Fury wake", VertexOrder.TRIANGLES)
       .bufferUsage(BufferUsage.STREAMING)
@@ -3429,34 +3429,32 @@ public class WMap extends EngineState<WMap> {
       final float g3 = baseColour / 8.0f;
       final float b3 = baseColour * 96 / 255.0f;
 
-      final Vector2f sxyz0 = new Vector2f();
-      final Vector2f sxyz1 = new Vector2f();
-      final Vector2f sxyz2 = new Vector2f();
-      final Vector2f sxyz3 = new Vector2f();
-
-      float z = RotTransPers4(vertex0, vertex1, vertex2, vertex3, sxyz0, sxyz1, sxyz2, sxyz3);
+      Transformations.toScreenspace(vertex0, coord2, sxy0);
+      Transformations.toScreenspace(vertex1, coord2, sxy1);
+      Transformations.toScreenspace(vertex2, coord2, sxy2);
+      float z = Transformations.toScreenspace(vertex3, coord2, sxy3) / 4.0f;
 
       // ship starboard wake
       if(z >= 3 && z < orderingTableSize_1f8003c8) {
         builder
-          .addVertex(sxyz0.x, sxyz0.y, z * 4.0f)
+          .addVertex(sxy0.x, sxy0.y, z * 4.0f)
           .clut(1008, waterClutYs_800ef348[(int)modelAndAnimData.clutYIndex_28])
           .vramPos(448, 0)
           .uv(0, 0)
           .rgb(r0, g0, b0)
-          .addVertex(sxyz1.x, sxyz1.y, z * 4.0f)
+          .addVertex(sxy1.x, sxy1.y, z * 4.0f)
           .uv(64, 0)
           .rgb(r1, g1, b1)
-          .addVertex(sxyz2.x, sxyz2.y, z * 4.0f)
+          .addVertex(sxy2.x, sxy2.y, z * 4.0f)
           .uv(0, 64)
           .rgb(r2, g2, b2)
-          .addVertex(sxyz1.x, sxyz1.y, z * 4.0f)
+          .addVertex(sxy1.x, sxy1.y, z * 4.0f)
           .uv(64, 0)
           .rgb(r1, g1, b1)
-          .addVertex(sxyz2.x, sxyz2.y, z * 4.0f)
+          .addVertex(sxy2.x, sxy2.y, z * 4.0f)
           .uv(0, 64)
           .rgb(r2, g2, b2)
-          .addVertex(sxyz3.x, sxyz3.y, z * 4.0f)
+          .addVertex(sxy3.x, sxy3.y, z * 4.0f)
           .uv(64, 64)
           .rgb(r3, g3, b3);
       }
@@ -3464,27 +3462,31 @@ public class WMap extends EngineState<WMap> {
       //LAB_800e2440
       vertex0.set(pos0).sub(spread0);
       vertex2.set(pos1).sub(spread1);
-      z = RotTransPers4(vertex0, vertex1, vertex2, vertex3, sxyz0, sxyz1, sxyz2, sxyz3);
+
+      Transformations.toScreenspace(vertex0, coord2, sxy0);
+      Transformations.toScreenspace(vertex1, coord2, sxy1);
+      Transformations.toScreenspace(vertex2, coord2, sxy2);
+      z = Transformations.toScreenspace(vertex3, coord2, sxy3) / 4.0f;
 
       // ship port wake
       if(z >= 3 && z < orderingTableSize_1f8003c8) {
         builder
-          .addVertex(sxyz0.x, sxyz0.y, z * 4.0f)
+          .addVertex(sxy0.x, sxy0.y, z * 4.0f)
           .uv(0, 0)
           .rgb(r0, g0, b0)
-          .addVertex(sxyz1.x, sxyz1.y, z * 4.0f)
+          .addVertex(sxy1.x, sxy1.y, z * 4.0f)
           .uv(64, 0)
           .rgb(r1, g1, b1)
-          .addVertex(sxyz2.x, sxyz2.y, z * 4.0f)
+          .addVertex(sxy2.x, sxy2.y, z * 4.0f)
           .uv(0, 64)
           .rgb(r2, g2, b2)
-          .addVertex(sxyz1.x, sxyz1.y, z * 4.0f)
+          .addVertex(sxy1.x, sxy1.y, z * 4.0f)
           .uv(64, 0)
           .rgb(r1, g1, b1)
-          .addVertex(sxyz2.x, sxyz2.y, z * 4.0f)
+          .addVertex(sxy2.x, sxy2.y, z * 4.0f)
           .uv(0, 64)
           .rgb(r2, g2, b2)
-          .addVertex(sxyz3.x, sxyz3.y, z * 4.0f)
+          .addVertex(sxy3.x, sxy3.y, z * 4.0f)
           .uv(64, 64)
           .rgb(r3, g3, b3);
       }
@@ -3493,7 +3495,6 @@ public class WMap extends EngineState<WMap> {
     final Obj obj = builder.build();
     obj.delete();
 
-    transforms.identity();
     transforms.transfer.set(GPU.getOffsetX(), GPU.getOffsetY(), 400.0f);
     RENDERER.queueOrthoModel(obj, transforms, QueuedModelStandard.class);
 
