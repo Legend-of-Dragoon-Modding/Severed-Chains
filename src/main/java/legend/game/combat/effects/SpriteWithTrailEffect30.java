@@ -9,7 +9,6 @@ import org.joml.Vector3i;
 import java.util.Arrays;
 
 import static legend.game.Graphics.tmdGp0Tpage_1f8003ec;
-import static legend.game.Graphics.zOffset_1f8003e8;
 import static legend.game.combat.SEffe.FUN_800e61e4;
 import static legend.game.combat.SEffe.FUN_800e62a8;
 import static legend.game.combat.SEffe.calculateEffectTransforms;
@@ -81,14 +80,12 @@ public class SpriteWithTrailEffect30 implements Effect<EffectManagerParams.Colou
         }
 
         //LAB_80118f68
-        zOffset_1f8003e8 = manager.params_10.z_22;
-
         if((manager.params_10.flags_00 & 0x40) == 0) {
           FUN_800e61e4((manager.params_10.colour_1c.x << 5) / (float)0x1000, (manager.params_10.colour_1c.y << 5) / (float)0x1000, (manager.params_10.colour_1c.z << 5) / (float)0x1000);
         }
 
         //LAB_80118f9c
-        renderTmdSpriteEffect(sprite.tmd_08, sprite.tmd_08.getObj(), manager.params_10, transformMatrix);
+        renderTmdSpriteEffect(sprite.tmd_08.getObj(), manager.params_10, transformMatrix);
       } else if(type == 0x400_0000) {
         final BillboardSpriteEffect0c sprite = (BillboardSpriteEffect0c)this.subEffect_1c;
         renderBillboardSpriteEffect(sprite.metrics_04, manager.params_10, transformMatrix);
@@ -172,7 +169,7 @@ public class SpriteWithTrailEffect30 implements Effect<EffectManagerParams.Colou
             if(type == 0x300_0000) {
               //LAB_801193f0
               final TmdSpriteEffect10 subEffect = (TmdSpriteEffect10)this.subEffect_1c;
-              renderTmdSpriteEffect(subEffect.tmd_08, subEffect.tmd_08.getObj(), effectParams, transformMatrix);
+              renderTmdSpriteEffect(subEffect.tmd_08.getObj(), effectParams, transformMatrix);
             } else if(type == 0x400_0000) {
               final BillboardSpriteEffect0c subEffect = (BillboardSpriteEffect0c)this.subEffect_1c;
               renderBillboardSpriteEffect(subEffect.metrics_04, effectParams, transformMatrix);

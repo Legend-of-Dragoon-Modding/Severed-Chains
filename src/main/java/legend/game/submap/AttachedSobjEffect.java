@@ -1,14 +1,14 @@
 package legend.game.submap;
 
-import legend.core.renderer.BufferUsage;
-import legend.core.renderer.QueuedModelStandard;
-import legend.core.renderer.QueuedModelTmd;
 import legend.core.gpu.Bpp;
 import legend.core.gte.MV;
 import legend.core.memory.Method;
+import legend.core.renderer.BufferUsage;
 import legend.core.renderer.Obj;
 import legend.core.renderer.PolyBuilder;
 import legend.core.renderer.QuadBuilder;
+import legend.core.renderer.QueuedModelStandard;
+import legend.core.renderer.QueuedModelTmd;
 import legend.core.renderer.Translucency;
 import legend.core.renderer.VertexOrder;
 import legend.game.PoolList;
@@ -36,7 +36,6 @@ import static legend.game.Graphics.lightColourMatrix_800c3508;
 import static legend.game.Graphics.lightDirectionMatrix_800c34e8;
 import static legend.game.Graphics.tmdGp0Tpage_1f8003ec;
 import static legend.game.Graphics.vsyncMode_8007a3b8;
-import static legend.game.Graphics.zOffset_1f8003e8;
 import static legend.game.Models.applyModelRotationAndScale;
 import static legend.game.Models.initModel;
 
@@ -360,7 +359,6 @@ public class AttachedSobjEffect {
         this.tmdDustModel_800d4d40.coord2_14.transforms.scale.set(inst.size_08, inst.size_08, inst.size_08);
 
         applyModelRotationAndScale(this.tmdDustModel_800d4d40);
-        zOffset_1f8003e8 = this.tmdDustModel_800d4d40.zOffset_a0;
         tmdGp0Tpage_1f8003ec = this.tmdDustModel_800d4d40.tpage_108;
         GsGetLw(this.tmdDustModel_800d4d40.modelParts_00[0].coord2_04, inst.transforms);
 

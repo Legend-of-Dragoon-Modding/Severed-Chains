@@ -81,7 +81,6 @@ import static legend.game.Graphics.setProjectionPlaneDistance;
 import static legend.game.Graphics.tmdGp0Tpage_1f8003ec;
 import static legend.game.Graphics.vsyncMode_8007a3b8;
 import static legend.game.Graphics.worldToScreenMatrix_800c3548;
-import static legend.game.Graphics.zOffset_1f8003e8;
 import static legend.game.Models.animateModel;
 import static legend.game.Models.applyModelRotationAndScale;
 import static legend.game.Models.initModel;
@@ -1463,7 +1462,6 @@ public class RetailSubmap extends Submap {
 
   @Method(0x800eee48L)
   private void renderSubmapModel(final Model124 model, final Matrix4f matrix) {
-    zOffset_1f8003e8 = model.zOffset_a0;
     tmdGp0Tpage_1f8003ec = model.tpage_108;
 
     //LAB_800eee94

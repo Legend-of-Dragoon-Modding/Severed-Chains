@@ -147,7 +147,6 @@ import static legend.game.Graphics.resizeDisplay;
 import static legend.game.Graphics.tmdGp0Tpage_1f8003ec;
 import static legend.game.Graphics.vsyncMode_8007a3b8;
 import static legend.game.Graphics.worldToScreenMatrix_800c3548;
-import static legend.game.Graphics.zOffset_1f8003e8;
 import static legend.game.Menus.initMenu;
 import static legend.game.Menus.whichMenu_800bdc38;
 import static legend.game.Models.FUN_8002246c;
@@ -1300,10 +1299,8 @@ public class SMap extends EngineState<SMap> {
 
   private final MV smapModelLw = new MV();
 
-  // TODO Clean this up
   @Method(0x800daa3cL)
   public void renderSmapModel(final Model124 model, @Nullable final Texture texture) {
-    zOffset_1f8003e8 = model.zOffset_a0;
     tmdGp0Tpage_1f8003ec = model.tpage_108;
 
     //LAB_800daaa8
@@ -1323,7 +1320,7 @@ public class SMap extends EngineState<SMap> {
           .tmdTranslucency(tmdGp0Tpage_1f8003ec >>> 5 & 0b11)
           // Fix for chest shadow rendering on top of lid (GH#1408)
           .translucentDepthComparator(DepthComparator.LESS)
-          ;
+        ;
 
         if(texture != null) {
           queue.texture(texture);
@@ -5332,8 +5329,8 @@ public class SMap extends EngineState<SMap> {
     animateModel(model, 4 / vsyncMode_8007a3b8);
     this.renderSmapModel(model, null);
 
-    GPU.queueCommand(1, new GpuCommandCopyVramToVram(984, 288 + this._800f9ea0, 992, 288, 8, 64 - this._800f9ea0));
-    GPU.queueCommand(1, new GpuCommandCopyVramToVram(984, 288, 992, 352 - this._800f9ea0, 8, this._800f9ea0));
+    GPU.queueVramCopy(new GpuCommandCopyVramToVram(984, 288 + this._800f9ea0, 992, 288, 8, 64 - this._800f9ea0));
+    GPU.queueVramCopy(new GpuCommandCopyVramToVram(984, 288, 992, 352 - this._800f9ea0, 8, this._800f9ea0));
 
     this._800f9ea0 = this._800f9ea0 + 1 & 0x3f;
 
@@ -5747,7 +5744,7 @@ public class SMap extends EngineState<SMap> {
     if(loadMode == 0) {
       //LAB_800f4660
       this.loadMiscTextures(11);
-      GPU.queueCommand(1, new GpuCommandCopyVramToVram(992, 288, 984, 288, 8, 64)); // Copies the save point texture beside itself
+      GPU.queueVramCopy(new GpuCommandCopyVramToVram(992, 288, 984, 288, 8, 64)); // Copies the save point texture beside itself
       this.submapEffectsLoadMode_800f9ea8++;
       this.submapEffectsState_800f9eac = 1;
     } else if(loadMode == 1) {

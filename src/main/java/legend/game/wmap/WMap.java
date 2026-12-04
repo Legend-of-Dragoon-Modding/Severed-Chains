@@ -108,7 +108,6 @@ import static legend.game.Graphics.resizeDisplay;
 import static legend.game.Graphics.setProjectionPlaneDistance;
 import static legend.game.Graphics.tmdGp0Tpage_1f8003ec;
 import static legend.game.Graphics.vsyncMode_8007a3b8;
-import static legend.game.Graphics.zOffset_1f8003e8;
 import static legend.game.Menus.initInventoryMenu;
 import static legend.game.Menus.whichMenu_800bdc38;
 import static legend.game.Models.animateModel;
@@ -840,7 +839,6 @@ public class WMap extends EngineState<WMap> {
     loadWait = 60;
     this.atmosphericEffectStage_800c66a4 = 2;
     this.filesLoadedFlags_800c66b8.set(0);
-    zOffset_1f8003e8 = 0;
     tmdGp0Tpage_1f8003ec = 0x20;
 
     this.initTransitionAnimation(FadeAnimationType.FADE_IN_1);

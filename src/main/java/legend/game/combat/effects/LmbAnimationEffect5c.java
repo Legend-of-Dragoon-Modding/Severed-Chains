@@ -3,14 +3,14 @@ package legend.game.combat.effects;
 import it.unimi.dsi.fastutil.floats.FloatArrayList;
 import it.unimi.dsi.fastutil.floats.FloatList;
 import legend.core.MathHelper;
-import legend.core.renderer.BufferUsage;
-import legend.core.renderer.QueuedModelStandard;
-import legend.core.gpu.GpuCommandPoly;
 import legend.core.gte.MV;
 import legend.core.memory.Method;
 import legend.core.memory.types.QuadConsumer;
+import legend.core.renderer.BufferUsage;
 import legend.core.renderer.Obj;
 import legend.core.renderer.PolyBuilder;
+import legend.core.renderer.QueuedModelStandard;
+import legend.core.renderer.Translucency;
 import legend.game.combat.deff.DeffPart;
 import legend.game.combat.deff.Lmb;
 import legend.game.combat.deff.LmbTransforms14;
@@ -19,7 +19,6 @@ import legend.game.combat.deff.LmbType1;
 import legend.game.combat.deff.LmbType2;
 import legend.game.scripting.ScriptState;
 import legend.game.tmd.TmdObjTable1c;
-import legend.core.renderer.Translucency;
 import org.joml.Math;
 import org.joml.Vector2f;
 import org.joml.Vector3f;
@@ -138,7 +137,7 @@ public class LmbAnimationEffect5c implements Effect<EffectManagerParams.AnimType
     }
 
     //LAB_80116778
-    renderTmdSpriteEffect(tmdObjTable, effect.deffTmdObjTable_4c.getObj(), manager.params_10, effect.transforms);
+    renderTmdSpriteEffect(effect.deffTmdObjTable_4c.getObj(), manager.params_10, effect.transforms);
   }
 
   /**
@@ -201,19 +200,6 @@ public class LmbAnimationEffect5c implements Effect<EffectManagerParams.AnimType
       final int sinB = b * sin / 0x1000;
       final int cosB = b * cos / 0x1000;
 
-      final GpuCommandPoly cmd = new GpuCommandPoly(4)
-        .clut((clut & 0b111111) * 16, clut >>> 6)
-        .vramPos(effect.metrics_54.u_00 & 0x3c0, (effect.metrics_54.v_02 & 0x100) != 0 ? 256 : 0)
-        .rgb(manager.params_10.colour_1c)
-        .pos(0, effect.screenCoords.x + cosL - sinT, effect.screenCoords.y + sinL + cosT)
-        .pos(1, effect.screenCoords.x + cosR - sinT, effect.screenCoords.y + sinR + cosT)
-        .pos(2, effect.screenCoords.x + cosL - sinB, effect.screenCoords.y + sinL + cosB)
-        .pos(3, effect.screenCoords.x + cosR - sinB, effect.screenCoords.y + sinR + cosB)
-        .uv(0, u, v)
-        .uv(1, u + w - 1, v)
-        .uv(2, u, v + h - 1)
-        .uv(3, u + w - 1, v + h - 1);
-
       final Vector3f colour = new Vector3f(manager.params_10.colour_1c).div(255.0f);
       effect.builder
         .addVertex(effect.screenCoords.x + cosL - sinT, effect.screenCoords.y + sinL + cosT, 0)
@@ -233,11 +219,8 @@ public class LmbAnimationEffect5c implements Effect<EffectManagerParams.AnimType
         .uv(u + w - 1, v + h - 1);
 
       if((manager.params_10.flags_00 >>> 30 & 1) != 0) {
-        cmd.translucent(Translucency.of(manager.params_10.flags_00 >>> 28 & 0b11));
         effect.builder.translucency(Translucency.of(manager.params_10.flags_00 >>> 28 & 0b11));
       }
-
-      GPU.queueCommand(z / 4.0f, cmd);
     }
   }
 
