@@ -3,6 +3,7 @@ package legend.game.combat.effects;
 import it.unimi.dsi.fastutil.floats.FloatArrayList;
 import it.unimi.dsi.fastutil.floats.FloatList;
 import legend.core.MathHelper;
+import legend.core.Transformations;
 import legend.core.gte.MV;
 import legend.core.memory.Method;
 import legend.core.memory.types.QuadConsumer;
@@ -26,13 +27,10 @@ import org.joml.Vector3f;
 import java.util.Arrays;
 
 import static legend.core.GameEngine.GPU;
-import static legend.core.GameEngine.GTE;
 import static legend.core.GameEngine.RENDERER;
 import static legend.core.GameEngine.SCRIPTS;
-import static legend.game.Graphics.perspectiveTransform;
 import static legend.game.Graphics.projectionPlaneDistance_1f8003f8;
 import static legend.game.Graphics.tmdGp0Tpage_1f8003ec;
-import static legend.game.Graphics.worldToScreenMatrix_800c3548;
 import static legend.game.Scus94491BpeSegment.rcos;
 import static legend.game.Scus94491BpeSegment.rsin;
 import static legend.game.combat.Battle.deffManager_800c693c;
@@ -58,7 +56,6 @@ public class LmbAnimationEffect5c implements Effect<EffectManagerParams.AnimType
   private final FloatList zDepths = new FloatArrayList();
   private final Vector3f worldCoords = new Vector3f();
   private final Vector2f screenCoords = new Vector2f();
-  private final MV w2sTransform = new MV();
   private final MV transforms = new MV();
   private PolyBuilder builder;
 
@@ -165,10 +162,7 @@ public class LmbAnimationEffect5c implements Effect<EffectManagerParams.AnimType
     final int clut = effect.metrics_54.clut_06;
 
     //LAB_8011633c
-    effect.transforms.compose(worldToScreenMatrix_800c3548, effect.w2sTransform);
-    GTE.setTransforms(effect.w2sTransform);
-
-    final float z = perspectiveTransform(effect.worldCoords, effect.screenCoords);
+    final float z = Transformations.toScreenspace(effect.worldCoords, effect.transforms, effect.screenCoords) / 4.0f;
     if(z >= 80) {
       effect.zDepths.add(z * 4.0f);
 
