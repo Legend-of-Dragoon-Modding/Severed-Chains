@@ -35,12 +35,14 @@ public final class Transformations {
   }
 
   public static float toScreenspace(final float worldspaceX, final float worldspaceY, final float worldspaceZ, final MV transforms, final Vector2f out) {
-    toScreenTempVec.set(worldspaceX, worldspaceY, worldspaceZ, 1.0f);
     toScreenTempMat.set(transforms).setTranslation(transforms.transfer);
 
-    toScreenTempVec.mul(toScreenTempMat);
-    toScreenTempVec.mul(RENDERER.camera().getView());
-    toScreenTempVec.mul(RENDERER.getPerspectiveProjection());
+    toScreenTempVec
+      .set(worldspaceX, worldspaceY, worldspaceZ, 1.0f)
+      .mul(toScreenTempMat)
+      .mul(RENDERER.camera().getView())
+      .mul(RENDERER.getPerspectiveProjection())
+    ;
 
     out.set(toScreenTempVec.x / toScreenTempVec.w / 2 * (RENDERER.getNativeWidth() * RENDERER.getRenderAspectRatio() / RENDERER.getNativeAspectRatio()) + GTE.getScreenOffsetX(), (-toScreenTempVec.y / toScreenTempVec.w / 2) * RENDERER.getNativeHeight() + GTE.getScreenOffsetY());
     return toScreenTempVec.z;
