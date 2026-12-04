@@ -131,7 +131,6 @@ import static legend.game.FullScreenEffects.startFadeEffect;
 import static legend.game.Graphics.GetTPage;
 import static legend.game.Graphics.GsGetLs;
 import static legend.game.Graphics.GsGetLw;
-import static legend.game.Graphics.GsGetLws;
 import static legend.game.Graphics.GsInitCoordinate2;
 import static legend.game.Graphics.GsSetFlatLight;
 import static legend.game.Graphics.PopMatrix;
@@ -3831,11 +3830,9 @@ public class SMap extends EngineState<SMap> {
 
       final Vector2f transformed = new Vector2f();
       final Vector3f middle = new Vector3f();
-
       final MV lw = new MV();
-      final MV ls = new MV();
-      GsGetLws(this.collisionGeometry_800cbe08.dobj2Ptr_20.coord2_04, lw, ls);
-      GTE.setTransforms(ls);
+
+      GsGetLw(this.collisionGeometry_800cbe08.dobj2Ptr_20.coord2_04, lw);
 
       for(int i = 0; i < this.collisionGeometry_800cbe08.primitiveCount_0c; i++) {
         final CollisionPrimitiveInfo0c primitiveInfo = this.collisionGeometry_800cbe08.primitiveInfo_14[i];
@@ -3844,7 +3841,7 @@ public class SMap extends EngineState<SMap> {
           .vertices(primitiveInfo.vertexInfoOffset_02, primitiveInfo.vertexCount_00)
           .screenspaceOffset(GPU.getOffsetX() + GTE.getScreenOffsetX() - 184, GPU.getOffsetY() + GTE.getScreenOffsetY() - 120)
           .depthOffset(-1.0f)
-          ;
+        ;
 
         if(!primitiveInfo.flatEnoughToWalkOn_01) {
           model.colour(0.5f, 0.0f, 0.0f);
@@ -3883,7 +3880,7 @@ public class SMap extends EngineState<SMap> {
         this.submap.applyCollisionDebugColour(i, model);
 
         this.collisionGeometry_800cbe08.getMiddleOfCollisionPrimitive(i, middle);
-        this.transformVertex(transformed, middle);
+        Transformations.toScreenspace(middle, lw, transformed);
         final String text = Integer.toString(i);
         renderText(text, transformed.x + centreScreenX_1f8003dc - DEFAULT_FONT.textWidth(text) / 2.0f, transformed.y + centreScreenY_1f8003de - 6, SItem.UI_WHITE_SMALL);
       }
@@ -3895,7 +3892,8 @@ public class SMap extends EngineState<SMap> {
           .colour(1.0f, 0.0f, 0.0f)
           .screenspaceOffset(GPU.getOffsetX() + GTE.getScreenOffsetX() - 184, GPU.getOffsetY() + GTE.getScreenOffsetY() - 120)
           .vertices(collidedPrimitive.vertexInfoOffset_02 * 2, collidedPrimitive.vertexCount_00 * 2)
-          .depthOffset(-1.0f);
+          .depthOffset(-1.0f)
+        ;
       }
     } else if(this.collisionGeometry_800cbe08.debugObj != null) {
       this.collisionGeometry_800cbe08.debugObj.delete();

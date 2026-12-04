@@ -92,7 +92,6 @@ import static legend.game.EngineStates.previousEngineState_8004dd28;
 import static legend.game.FullScreenEffects.startFadeEffect;
 import static legend.game.Graphics.GsGetLs;
 import static legend.game.Graphics.GsGetLw;
-import static legend.game.Graphics.GsGetLws;
 import static legend.game.Graphics.GsInitCoordinate2;
 import static legend.game.Graphics.GsSetFlatLight;
 import static legend.game.Graphics.GsSetRefView2L;
@@ -1964,7 +1963,6 @@ public class WMap extends EngineState<WMap> {
 
   private final boolean[] pathSegmentsRendered = new boolean[0xff];
   private final MV pathLw = new MV();
-  private final MV pathLs = new MV();
 
   @Method(0x800d7a34L)
   private void renderPath() {
@@ -2002,8 +2000,7 @@ public class WMap extends EngineState<WMap> {
 
     this.rotateCoord2(this.modelAndAnimData_800c66a8.tmdRendering_08.rotations_08[0], this.modelAndAnimData_800c66a8.tmdRendering_08.coord2s_04[0]);
 
-    GsGetLws(this.modelAndAnimData_800c66a8.tmdRendering_08.coord2s_04[0], this.pathLw, this.pathLs);
-    GTE.setTransforms(this.pathLs);
+    GsGetLw(this.modelAndAnimData_800c66a8.tmdRendering_08.coord2s_04[0], this.pathLw);
 
     //LAB_800d7d6c
     for(int i = 0; i < this.mapState_800c6798.locationCount_08; i++) {
