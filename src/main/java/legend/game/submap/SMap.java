@@ -129,19 +129,14 @@ import static legend.game.EngineStates.previousEngineState_8004dd28;
 import static legend.game.FullScreenEffects.fullScreenEffect_800bb140;
 import static legend.game.FullScreenEffects.startFadeEffect;
 import static legend.game.Graphics.GetTPage;
-import static legend.game.Graphics.GsGetLs;
 import static legend.game.Graphics.GsGetLw;
 import static legend.game.Graphics.GsInitCoordinate2;
 import static legend.game.Graphics.GsSetFlatLight;
-import static legend.game.Graphics.PopMatrix;
-import static legend.game.Graphics.PushMatrix;
-import static legend.game.Graphics.RotTransPers4;
 import static legend.game.Graphics.centreScreenX_1f8003dc;
 import static legend.game.Graphics.centreScreenY_1f8003de;
 import static legend.game.Graphics.lightColourMatrix_800c3508;
 import static legend.game.Graphics.lightDirectionMatrix_800c34e8;
 import static legend.game.Graphics.orderingTableBits_1f8003c0;
-import static legend.game.Graphics.perspectiveTransform;
 import static legend.game.Graphics.resizeDisplay;
 import static legend.game.Graphics.tmdGp0Tpage_1f8003ec;
 import static legend.game.Graphics.vsyncMode_8007a3b8;
@@ -2115,6 +2110,7 @@ public class SMap extends EngineState<SMap> {
     return FlowControl.CONTINUE;
   }
 
+  /// Called when talking to the shopkeeper in Fueno
   @ScriptDescription("Unknown, may get submap object's position in screen space")
   @ScriptParam(direction = ScriptParam.Direction.IN, type = ScriptParam.Type.INT, name = "scriptIndex", description = "The SubmapObject210 script index")
   @ScriptParam(direction = ScriptParam.Direction.OUT, type = ScriptParam.Type.INT, name = "x0", description = "Screen X (head?)")
@@ -2124,18 +2120,15 @@ public class SMap extends EngineState<SMap> {
   @Method(0x800df9a8L)
   private FlowControl FUN_800df9a8(final RunningScript<?> script) {
     final SubmapObject210 sobj = SCRIPTS.getObject(script.params_20[0].get(), SubmapObject210.class);
+    final Vector2f screenspace = new Vector2f();
 
-    final MV ls = new MV();
-    GsGetLs(sobj.model_00.coord2_14, ls);
+    Transformations.toScreenspace(0.0f, 0.0f, 0.0f, sobj.model_00.coord2_14, screenspace);
+    script.params_20[1].set(Math.round(screenspace.x + 192));
+    script.params_20[2].set(Math.round(screenspace.y + 128));
 
-    GTE.setTransforms(ls);
-    GTE.perspectiveTransform(0, 0, 0);
-    script.params_20[1].set(Math.round(GTE.getScreenX(2) + 192));
-    script.params_20[2].set(Math.round(GTE.getScreenY(2) + 128));
-
-    GTE.perspectiveTransform(0, -130, 0);
-    script.params_20[3].set(Math.round(GTE.getScreenX(2) + 192));
-    script.params_20[4].set(Math.round(GTE.getScreenY(2) + 128));
+    Transformations.toScreenspace(0.0f, -130.0f, 0.0f, sobj.model_00.coord2_14, screenspace);
+    script.params_20[3].set(Math.round(screenspace.x + 192));
+    script.params_20[4].set(Math.round(screenspace.y + 128));
     return FlowControl.CONTINUE;
   }
 
@@ -3458,24 +3451,21 @@ public class SMap extends EngineState<SMap> {
 
   @Method(0x800e2428L)
   private void cacheSobjScreenBounds(final int sobjIndex) {
-    final MV ls = new MV();
+    final SubmapObject210 sobj = SCRIPTS.getObject(sobjIndex, SubmapObject210.class);
 
-    final SubmapCaches80 caches = this.caches_800c68e8;
+    final Vector2f screenspace = new Vector2f();
 
-    GsGetLs(SCRIPTS.getObject(sobjIndex, SubmapObject210.class).model_00.coord2_14, ls);
-    GTE.setTransforms(ls);
+    Transformations.toScreenspace(0.0f, 0.0f, 0.0f, sobj.model_00.coord2_14, screenspace);
+    this.caches_800c68e8.bottomMiddle_70.set(screenspace.x + 192, screenspace.y + 128);
 
-    GTE.perspectiveTransform(0, 0, 0);
-    caches.bottomMiddle_70.set(GTE.getScreenX(2) + 192, GTE.getScreenY(2) + 128);
+    Transformations.toScreenspace(0.0f, -130.0f, 0.0f, sobj.model_00.coord2_14, screenspace);
+    this.caches_800c68e8.topMiddle_78.set(screenspace.x + 192, screenspace.y + 128);
 
-    GTE.perspectiveTransform(0, -130, 0);
-    caches.topMiddle_78.set(GTE.getScreenX(2) + 192, GTE.getScreenY(2) + 128);
+    Transformations.toScreenspace(-20.0f, 0.0f, 0.0f, sobj.model_00.coord2_14, screenspace);
+    this.caches_800c68e8.bottomLeft_68.set(screenspace.x + 192, screenspace.y + 128);
 
-    GTE.perspectiveTransform(-20, 0, 0);
-    caches.bottomLeft_68.set(GTE.getScreenX(2) + 192, GTE.getScreenY(2) + 128);
-
-    GTE.perspectiveTransform(20, 0, 0);
-    caches.bottomRight_60.set(GTE.getScreenX(2) + 192, GTE.getScreenY(2) + 128);
+    Transformations.toScreenspace(20.0f, 0.0f, 0.0f, sobj.model_00.coord2_14, screenspace);
+    this.caches_800c68e8.bottomRight_60.set(screenspace.x + 192, screenspace.y + 128);
   }
 
   @Method(0x800e3df4L)
@@ -3628,14 +3618,9 @@ public class SMap extends EngineState<SMap> {
    */
   @Method(0x800e4774L)
   private void renderAlertIndicator(final Model124 parent, final int y) {
-    final MV ls = new MV();
-    GsGetLs(parent.coord2_14, ls);
-    GTE.setTransforms(ls);
-    GTE.perspectiveTransform(0, y - 64, 0);
-    final float sx = GTE.getScreenX(2);
-    final float sy = GTE.getScreenY(2);
-
-    this.mapIndicator.renderAlertIndicator(GPU.getOffsetX() + this.alertIndicatorMetrics_800f64b0.x0_00 + sx, GPU.getOffsetY() + this.alertIndicatorMetrics_800f64b0.y0_04 + sy, 37, this.alertIndicatorMetrics_800f64b0.u0_08, this.alertIndicatorMetrics_800f64b0.v0_0c);
+    final Vector2f screenspace = new Vector2f();
+    Transformations.toScreenspace(0.0f, y - 64.0f, 0.0f, parent.coord2_14, screenspace);
+    this.mapIndicator.renderAlertIndicator(GPU.getOffsetX() + this.alertIndicatorMetrics_800f64b0.x0_00 + screenspace.x, GPU.getOffsetY() + this.alertIndicatorMetrics_800f64b0.y0_04 + screenspace.y, 37, this.alertIndicatorMetrics_800f64b0.u0_08, this.alertIndicatorMetrics_800f64b0.v0_0c);
   }
 
   @Method(0x800e49f0L)
@@ -4878,21 +4863,18 @@ public class SMap extends EngineState<SMap> {
     coord2.coord.transfer.set(script.params_20[1].getFloat(), script.params_20[2].getFloat(), script.params_20[3].getFloat());
     this.savePointPos_800d5622.set(coord2.coord.transfer);
 
-    final MV screenMatrix = new MV();
-    GsGetLs(coord2, screenMatrix);
-    PushMatrix();
-
-    GTE.setTransforms(screenMatrix);
-
     //LAB_800f195c
     for(int s3 = 0; s3 < 2; s3++) {
       final SavePointRenderData44 struct = this.savePoint_800d5598[s3];
 
-      struct.z_40 = RotTransPers4(this.savePointV0_800d6c28, this.savePointV1_800d6c30, this.savePointV2_800d6c38, this.savePointV3_800d6c40, struct.vert0_00, struct.vert1_08, struct.vert2_10, struct.vert3_18);
+      Transformations.toScreenspace(this.savePointV0_800d6c28, coord2, struct.vert0_00);
+      Transformations.toScreenspace(this.savePointV1_800d6c30, coord2, struct.vert1_08);
+      Transformations.toScreenspace(this.savePointV2_800d6c38, coord2, struct.vert2_10);
+      struct.z_40 = Transformations.toScreenspace(this.savePointV3_800d6c40, coord2, struct.vert3_18);
 
       if(s3 == 0) {
-        perspectiveTransform(this._800d6c48, sp0x48);
-        perspectiveTransform(this._800d6c50, sp0x50);
+        Transformations.toScreenspace(this._800d6c48, coord2, sp0x48);
+        Transformations.toScreenspace(this._800d6c50, coord2, sp0x50);
 
         sp0x48.x = sp0x50.y - sp0x48.y;
       }
@@ -4929,8 +4911,6 @@ public class SMap extends EngineState<SMap> {
         .uvSize(31, 31)
         .uv(160, 64);
     }
-
-    PopMatrix();
 
     builder
       .add()
@@ -5441,7 +5421,7 @@ public class SMap extends EngineState<SMap> {
     }
   }
 
-  private final MV indicatorLs = new MV();
+  private final Vector2f triangleIndicatorScreenspace = new Vector2f();
 
   @Method(0x800f31bcL)
   private void handleTriangleIndicators() {
@@ -5474,22 +5454,15 @@ public class SMap extends EngineState<SMap> {
       return;
     }
 
-    GsGetLs(this.sobjs_800c6880[0].innerStruct_00.model_00.coord2_14, this.indicatorLs);
+    Transformations.toScreenspace(this.bottom_800d6cb8, this.sobjs_800c6880[0].innerStruct_00.model_00.coord2_14, this.triangleIndicatorScreenspace);
+    final float bottomY = this.triangleIndicatorScreenspace.y;
 
-    PushMatrix();
-    GTE.setTransforms(this.indicatorLs);
+    Transformations.toScreenspace(this.top_800d6cc0, this.sobjs_800c6880[0].innerStruct_00.model_00.coord2_14, this.triangleIndicatorScreenspace);
+    final float topY = this.triangleIndicatorScreenspace.y;
 
-    GTE.perspectiveTransform(this.bottom_800d6cb8);
-    final float bottomY = GTE.getScreenY(2);
-
-    GTE.perspectiveTransform(this.top_800d6cc0);
-    final float topY = GTE.getScreenY(2);
-
-    GTE.perspectiveTransform(0, -(topY - bottomY) - 48, 0);
-    this.triangleIndicators_800c69fc.playerX_08 = GTE.getScreenX(2);
-    this.triangleIndicators_800c69fc.playerY_0c = GTE.getScreenY(2);
-
-    PopMatrix();
+    Transformations.toScreenspace(0, -(topY - bottomY) - 48, 0, this.sobjs_800c6880[0].innerStruct_00.model_00.coord2_14, this.triangleIndicatorScreenspace);
+    this.triangleIndicators_800c69fc.playerX_08 = this.triangleIndicatorScreenspace.x;
+    this.triangleIndicators_800c69fc.playerY_0c = this.triangleIndicatorScreenspace.y;
 
     if(CONFIG.getConfig(CoreMod.INDICATOR_MODE_CONFIG.get()) == IndicatorMode.MOMENTARY) {
       if(this.momentaryIndicatorTicks_800f9e9c < 33 * (2 / vsyncMode_8007a3b8)) {
