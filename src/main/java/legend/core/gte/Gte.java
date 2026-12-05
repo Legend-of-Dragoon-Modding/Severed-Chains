@@ -135,11 +135,6 @@ public class Gte {
     return this.SZ[index];
   }
 
-  public void getTransforms(final MV mv) {
-    mv.set(this.RT);
-    mv.transfer.set(this.translation);
-  }
-
   public void setTransforms(final MV mv) {
     this.RT.set(mv);
     this.translation.set(mv.transfer);

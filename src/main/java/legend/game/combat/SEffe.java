@@ -256,20 +256,11 @@ public final class SEffe {
   /** @return Z */
   @Method(0x800cf7d4L)
   public static float FUN_800cf7d4(final Vector3f rotation, final Vector3f translation1, final Vector3f translation2, final Vector2f out) {
-    final Vector3f sp0x10 = new Vector3f(translation1);
-    sp0x10.mul(worldToScreenMatrix_800c3548);
+    final MV transforms = new MV(worldToScreenMatrix_800c3548);
+    transforms.rotateXYZ(rotation);
+    transforms.transfer.set(translation1).mul(worldToScreenMatrix_800c3548).add(worldToScreenMatrix_800c3548.transfer);
 
-    GTE.setTransforms(worldToScreenMatrix_800c3548);
-
-    final MV oldTransforms = new MV();
-    GTE.getTransforms(oldTransforms);
-
-    final MV sp0x58 = new MV();
-    sp0x58.rotationXYZ(rotation);
-    oldTransforms.mul(sp0x58);
-    oldTransforms.transfer.add(sp0x10);
-
-    GTE.setTransforms(oldTransforms);
+    GTE.setTransforms(transforms);
     GTE.perspectiveTransform(translation2);
 
     out.set(GTE.getScreenX(2), GTE.getScreenY(2));
