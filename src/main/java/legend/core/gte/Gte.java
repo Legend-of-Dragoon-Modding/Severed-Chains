@@ -37,17 +37,16 @@ public class Gte {
   public final Vector3f backgroundColour = new Vector3f();          //R45-47
   private final Vector2f screenOffset = new Vector2f();          //R56 57 60
   private float H;                   //R58
-  private long FLAG;                  //R63
 
   private void RTPT() { //Perspective Transformation Triple
-    this.RTPS(0, false);
-    this.RTPS(1, false);
-    this.RTPS(2, true);
+    this.RTPS(0);
+    this.RTPS(1);
+    this.RTPS(2);
   }
 
   private final Vector3f positionTemp = new Vector3f();
 
-  private void RTPS(final int r, final boolean setMac0) {
+  private void RTPS(final int r) {
     //IR1 = MAC1 = (TRX*1000h + RT11*VX0 + RT12*VY0 + RT13*VZ0) SAR (sf*12)
     //IR2 = MAC2 = (TRY*1000h + RT21*VX0 + RT22*VY0 + RT23*VZ0) SAR (sf*12)
     //IR3 = MAC3 = (TRZ*1000h + RT31*VX0 + RT32*VY0 + RT33*VZ0) SAR (sf*12)
@@ -64,11 +63,10 @@ public class Gte {
     this.SZ[3] = this.positionTemp.z;
 
     final float n;
-    if(!(this.positionTemp.z * 2.0f > this.H)) {
-      n = 1.0f;
-      this.FLAG |= 0x1 << 17;
-    } else {
+    if(this.positionTemp.z * 2.0f > this.H) {
       n = this.H / this.positionTemp.z;
+    } else {
+      n = 1.0f;
     }
 
     //MAC0=(((H*20000h/SZ3)+1)/2)*IR1+OFX, SX2=MAC0/10000h ;ScrX FIFO -400h..+3FFh
@@ -76,41 +74,8 @@ public class Gte {
     //MAC0=(((H*20000h/SZ3)+1)/2)*DQA+DQB, IR0=MAC0/1000h  ;Depth cueing 0..+1000h
     this.SXY[0].set(this.SXY[1]);
     this.SXY[1].set(this.SXY[2]);
-    this.SXY[2].x = this.setSXY(n * this.positionTemp.x + this.screenOffset.x);
-    this.SXY[2].y = this.setSXY(n * this.positionTemp.y + this.screenOffset.y);
-
-    if(setMac0) {
-      final long mac0 = this.setMAC0((long)(n * 0xffffef9e + 0x1400000));
-      final long IR0 = mac0 >> 12;
-
-      if(IR0 < 0 || IR0 > 0x1000) {
-        this.FLAG |= 0x1000L;
-      }
-    }
-  }
-
-  private float setSXY(final float value) {
-    if(value < -0x400) {
-      this.FLAG |= 0x4000L >>> 2 - 1;
-      return -0x400;
-    }
-
-    if(value > 0x3ff) {
-      this.FLAG |= 0x4000L >>> 2 - 1;
-      return 0x3ff;
-    }
-
-    return value;
-  }
-
-  private long setMAC0(final long value) {
-    if(value < -0x8000_0000) {
-      this.FLAG |= 0x8000L;
-    } else if(value > 0x7fff_ffff) {
-      this.FLAG |= 0x1_0000L;
-    }
-
-    return value;
+    this.SXY[2].x = Math.clamp(n * this.positionTemp.x + this.screenOffset.x, -0x400, 0x3ff);
+    this.SXY[2].y = Math.clamp(n * this.positionTemp.y + this.screenOffset.y, -0x400, 0x3ff);
   }
 
   /** Data register 0/1, 2/3, 4/5 */
@@ -187,23 +152,10 @@ public class Gte {
     this.H = distance;
   }
 
-  private void startCommand() {
-    this.FLAG = 0;
-  }
-
-  private void endCommand() {
-    if((this.FLAG & 0x7f87_e000L) != 0) {
-      this.FLAG |= 0x8000_0000L;
-    }
-  }
-
   /** 0x1 RTPS - perspective transform single, 12-bit fraction */
   public void perspectiveTransform(final Vector3f v0) {
     this.setVertex(0, v0);
-
-    this.startCommand();
-    this.RTPS(0, true);
-    this.endCommand();
+    this.RTPS(0);
   }
 
   private final Vector3f colourTemp = new Vector3f();
@@ -234,9 +186,6 @@ public class Gte {
     this.setVertex(0, v0);
     this.setVertex(1, v1);
     this.setVertex(2, v2);
-
-    this.startCommand();
     this.RTPT();
-    this.endCommand();
   }
 }
