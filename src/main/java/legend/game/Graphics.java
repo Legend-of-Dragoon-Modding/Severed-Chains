@@ -676,35 +676,4 @@ public final class Graphics {
       GTE.setProjectionPlaneDistance(distance);
     }
   }
-
-  /**
-   * <p>Perform coordinate and perspective transformation for 4 vertices.</p>
-   *
-   * <p>After transforming the four coordinate vectors v0, v1, v2, and v3 using a rotation matrix, the function
-   * performs perspective transformation, and returns four screen coordinates sxy0, sxy1, sxy2, and sxy3. It
-   * also returns an interpolation value for depth queueing to p corresponding to v3.</p>
-   *
-   * @param v0 Vector 0
-   * @param v1 Vector 1
-   * @param v2 Vector 2
-   * @param v3 Vector 3
-   * @param sxy0 Screen coords 0 (out)
-   * @param sxy1 Screen coords 1 (out)
-   * @param sxy2 Screen coords 2 (out)
-   * @param sxy3 Screen coords 3 (out)
-   *
-   * @return 1/4 of the Z component sz of the screen coordinates corresponding to v3.
-   */
-  @Method(0x8003f9c0L)
-  public static float RotTransPers4(final Vector3f v0, final Vector3f v1, final Vector3f v2, final Vector3f v3, final Vector2f sxy0, final Vector2f sxy1, final Vector2f sxy2, final Vector2f sxy3) {
-    GTE.perspectiveTransformTriangle(v0, v1, v2);
-    sxy0.set(GTE.getScreenX(0), GTE.getScreenY(0));
-    sxy1.set(GTE.getScreenX(1), GTE.getScreenY(1));
-    sxy2.set(GTE.getScreenX(2), GTE.getScreenY(2));
-
-    GTE.perspectiveTransform(v3);
-    sxy3.set(GTE.getScreenX(2), GTE.getScreenY(2));
-
-    return GTE.getScreenZ(3) / 4.0f;
-  }
 }

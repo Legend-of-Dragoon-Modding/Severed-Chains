@@ -48,12 +48,7 @@ public class MV extends Matrix3f {
 
   /** Rotate with parallel translation */
   public MV compose(final MV other, final MV out) {
-    final float vx = other.transfer.x;
-    final float vy = other.transfer.y;
-    final float vz = other.transfer.z;
-    this.transfer.mul(other, out.transfer);
-    out.transfer.add(vx, vy, vz);
-
+    this.transfer.mul(other, out.transfer).add(other.transfer);
     other.mul(this, out);
     return out;
   }

@@ -1,24 +1,23 @@
 package legend.game.combat.effects;
 
-import legend.core.renderer.BufferUsage;
-import legend.core.renderer.QueuedModelStandard;
+import legend.core.Transformations;
 import legend.core.gte.MV;
 import legend.core.memory.Method;
+import legend.core.renderer.BufferUsage;
 import legend.core.renderer.Obj;
 import legend.core.renderer.PolyBuilder;
+import legend.core.renderer.QueuedModelStandard;
+import legend.core.renderer.Translucency;
 import legend.core.renderer.VertexOrder;
 import legend.game.scripting.ScriptState;
-import legend.core.renderer.Translucency;
 import org.joml.Vector2f;
 import org.joml.Vector3f;
 
 import java.util.Arrays;
 
 import static legend.core.GameEngine.GPU;
-import static legend.core.GameEngine.GTE;
 import static legend.core.GameEngine.RENDERER;
-import static legend.game.Graphics.RotTransPers4;
-import static legend.game.Graphics.worldToScreenMatrix_800c3548;
+import static legend.game.Graphics.inverseWorldToScreenMatrix;
 import static legend.game.combat.SEffe.calculateEffectTransforms;
 
 public class GradientRaysEffect24 implements Effect<EffectManagerParams.VoidType> {
@@ -114,7 +113,7 @@ public class GradientRaysEffect24 implements Effect<EffectManagerParams.VoidType
 
   }
 
-  /** Used in Rose transform */
+  /** The rainbow rays at the end of Rose's dragoon transformation */
   @Method(0x8010a860L)
   private void renderGradientRay(final EffectManagerData6c<EffectManagerParams.VoidType> manager, final GradientRaysEffectInstance04 gradientRay) {
     final GradientRaysEffect24 effect = (GradientRaysEffect24)manager.effect_44;
@@ -145,20 +144,26 @@ public class GradientRaysEffect24 implements Effect<EffectManagerParams.VoidType
     this.instanceTransforms.transfer.mul(this.instanceTransforms);
     calculateEffectTransforms(this.managerTransforms, manager);
 
-    // Transform to screenspace before performing instance transforms
+    final float z;
     if((manager.params_10.flags_00 & 0x400_0000) == 0) {
-      this.managerTransforms.compose(worldToScreenMatrix_800c3548, this.tempTransforms);
       this.tempTransforms.rotationXYZ(manager.params_10.rot_10);
       this.instanceTransforms.compose(this.tempTransforms, this.finalTransforms);
-    } else { // Transform to screenspace after performing instance transforms
+
+      final MV inverseW2s = new MV();
+      inverseWorldToScreenMatrix.get3x3(inverseW2s);
+      inverseWorldToScreenMatrix.getTranslation(inverseW2s.transfer);
+      this.finalTransforms.compose(inverseW2s);
+    } else {
       //LAB_8010ab10
-      this.instanceTransforms.compose(this.managerTransforms, this.tempTransforms);
-      this.tempTransforms.compose(worldToScreenMatrix_800c3548, this.finalTransforms);
+      this.instanceTransforms.compose(this.managerTransforms, this.finalTransforms);
     }
 
     //LAB_8010ab34
-    GTE.setTransforms(this.finalTransforms);
-    final float z = RotTransPers4(this.vert0, this.vert1, this.vert2, this.vert3, this.sxy0, this.sxy1, this.sxy2, this.sxy3);
+
+    Transformations.toScreenspace(this.vert0, this.finalTransforms, this.sxy0);
+    Transformations.toScreenspace(this.vert1, this.finalTransforms, this.sxy1);
+    Transformations.toScreenspace(this.vert2, this.finalTransforms, this.sxy2);
+    z = Transformations.toScreenspace(this.vert3, this.finalTransforms, this.sxy3) / 4.0f;
     if(z >= effect.projectionPlaneDistanceDiv4_20) {
       final float r, g, b;
       if(effect.type_1c == 1) {

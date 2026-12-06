@@ -24,86 +24,14 @@ public class Gte {
   }
 
   //Data Registers
-  private final Vector3f[] V = {new Vector3f(), new Vector3f(), new Vector3f()};   //R0-1 R2-3 R4-5 s16
   private final Color RGBC = new Color();                     //R6
-  private final Vector2f[] SXY = {new Vector2f(), new Vector2f(), new Vector2f(), new Vector2f()}; //R12-15 FIFO
-  private final float[] SZ = new float[4];    //R16-19 FIFO
 
   //Control Registers
-  private final Matrix3f RT = new Matrix3f();        //R32-36 R40-44 R48-52
   private final Matrix3f lightDirection = new Matrix3f();
   private final Matrix3f lightColour = new Matrix3f();
-  private final Vector3f translation = new Vector3f();          //R37-39
   public final Vector3f backgroundColour = new Vector3f();          //R45-47
   private final Vector2f screenOffset = new Vector2f();          //R56 57 60
   private float H;                   //R58
-
-  private void RTPT() { //Perspective Transformation Triple
-    this.RTPS(0);
-    this.RTPS(1);
-    this.RTPS(2);
-  }
-
-  private final Vector3f positionTemp = new Vector3f();
-
-  private void RTPS(final int r) {
-    //IR1 = MAC1 = (TRX*1000h + RT11*VX0 + RT12*VY0 + RT13*VZ0) SAR (sf*12)
-    //IR2 = MAC2 = (TRY*1000h + RT21*VX0 + RT22*VY0 + RT23*VZ0) SAR (sf*12)
-    //IR3 = MAC3 = (TRZ*1000h + RT31*VX0 + RT32*VY0 + RT33*VZ0) SAR (sf*12)
-    this.V[r]
-      .mul(this.RT, this.positionTemp)
-      .add(this.translation);
-
-    this.positionTemp.z = Math.clamp(this.positionTemp.z, 0.0f, 65536.0f);
-
-    //SZ3 = MAC3 SAR ((1-sf)*12)                           ;ScreenZ FIFO 0..+FFFFh
-    this.SZ[0] = this.SZ[1];
-    this.SZ[1] = this.SZ[2];
-    this.SZ[2] = this.SZ[3];
-    this.SZ[3] = this.positionTemp.z;
-
-    final float n;
-    if(this.positionTemp.z * 2.0f > this.H) {
-      n = this.H / this.positionTemp.z;
-    } else {
-      n = 1.0f;
-    }
-
-    //MAC0=(((H*20000h/SZ3)+1)/2)*IR1+OFX, SX2=MAC0/10000h ;ScrX FIFO -400h..+3FFh
-    //MAC0=(((H*20000h/SZ3)+1)/2)*IR2+OFY, SY2=MAC0/10000h ;ScrY FIFO -400h..+3FFh
-    //MAC0=(((H*20000h/SZ3)+1)/2)*DQA+DQB, IR0=MAC0/1000h  ;Depth cueing 0..+1000h
-    this.SXY[0].set(this.SXY[1]);
-    this.SXY[1].set(this.SXY[2]);
-    this.SXY[2].x = Math.clamp(n * this.positionTemp.x + this.screenOffset.x, -0x400, 0x3ff);
-    this.SXY[2].y = Math.clamp(n * this.positionTemp.y + this.screenOffset.y, -0x400, 0x3ff);
-  }
-
-  /** Data register 0/1, 2/3, 4/5 */
-  public void setVertex(final int index, final Vector3f vert) {
-    this.V[index].x = vert.x;
-    this.V[index].y = vert.y;
-    this.V[index].z = vert.z;
-  }
-
-  /** Data register 12, 13, 14, 15 */
-  public float getScreenX(final int index) {
-    return this.SXY[index].x;
-  }
-
-  /** Data register 12, 13, 14, 15 */
-  public float getScreenY(final int index) {
-    return this.SXY[index].y;
-  }
-
-  /** Data register 16, 17, 18, 19 */
-  public float getScreenZ(final int index) {
-    return this.SZ[index];
-  }
-
-  public void setTransforms(final MV mv) {
-    this.RT.set(mv);
-    this.translation.set(mv.transfer);
-  }
 
   /** Control register 8-12 light source/position matrix */
   public void setLightSourceMatrix(final Matrix3f matrix) {
@@ -152,12 +80,6 @@ public class Gte {
     this.H = distance;
   }
 
-  /** 0x1 RTPS - perspective transform single, 12-bit fraction */
-  public void perspectiveTransform(final Vector3f v0) {
-    this.setVertex(0, v0);
-    this.RTPS(0);
-  }
-
   private final Vector3f colourTemp = new Vector3f();
 
   /**
@@ -179,13 +101,5 @@ public class Gte {
       out.y = this.RGBC.g;
       out.z = this.RGBC.b;
     }
-  }
-
-  /** 0x30 RTPT - perspective transform triple, 12-bit fraction */
-  public void perspectiveTransformTriangle(final Vector3f v0, final Vector3f v1, final Vector3f v2) {
-    this.setVertex(0, v0);
-    this.setVertex(1, v1);
-    this.setVertex(2, v2);
-    this.RTPT();
   }
 }

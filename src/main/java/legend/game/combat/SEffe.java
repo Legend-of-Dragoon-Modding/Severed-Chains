@@ -258,10 +258,10 @@ public final class SEffe {
 
   /** @return Z */
   @Method(0x800cf7d4L)
-  public static float FUN_800cf7d4(final Vector3f rotation, final Vector3f translation1, final Vector3f translation2, final Vector2f out) {
+  public static float FUN_800cf7d4(final Vector3f rotation, final Vector3f translation, final Vector3f vertex, final Vector2f out) {
     transforms_800cf7d4.rotationXYZ(rotation);
-    transforms_800cf7d4.transfer.set(translation1);
-    return Transformations.toScreenspace(translation2, transforms_800cf7d4, out);
+    transforms_800cf7d4.transfer.set(translation);
+    return Transformations.toScreenspace(vertex, transforms_800cf7d4, out);
   }
 
   /** @return Z */
