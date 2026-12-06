@@ -2,6 +2,7 @@ package legend.game.combat;
 
 import legend.core.DebugHelper;
 import legend.core.MathHelper;
+import legend.core.Transformations;
 import legend.core.gpu.Rect4i;
 import legend.core.gte.GsCOORDINATE2;
 import legend.core.gte.MV;
@@ -253,18 +254,14 @@ public final class SEffe {
     out.add(transforms.transfer);
   }
 
+  private static final MV transforms_800cf7d4 = new MV();
+
   /** @return Z */
   @Method(0x800cf7d4L)
   public static float FUN_800cf7d4(final Vector3f rotation, final Vector3f translation1, final Vector3f translation2, final Vector2f out) {
-    final MV transforms = new MV(worldToScreenMatrix_800c3548);
-    transforms.rotateXYZ(rotation);
-    transforms.transfer.set(translation1).mul(worldToScreenMatrix_800c3548).add(worldToScreenMatrix_800c3548.transfer);
-
-    GTE.setTransforms(transforms);
-    GTE.perspectiveTransform(translation2);
-
-    out.set(GTE.getScreenX(2), GTE.getScreenY(2));
-    return GTE.getScreenZ(3);
+    transforms_800cf7d4.rotationXYZ(rotation);
+    transforms_800cf7d4.transfer.set(translation1);
+    return Transformations.toScreenspace(translation2, transforms_800cf7d4, out);
   }
 
   /** @return Z */
