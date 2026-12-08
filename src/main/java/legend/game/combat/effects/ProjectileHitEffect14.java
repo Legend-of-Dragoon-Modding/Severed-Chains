@@ -3,15 +3,16 @@ package legend.game.combat.effects;
 import legend.core.memory.Method;
 import legend.core.renderer.Obj;
 import legend.core.renderer.PolyBuilder;
+import legend.core.renderer.Translucency;
 import legend.core.renderer.VertexOrder;
 import legend.game.scripting.ScriptState;
-import legend.core.renderer.Translucency;
 import org.joml.Matrix4f;
 import org.joml.Vector2f;
 import org.joml.Vector3f;
 
-import static legend.core.GameEngine.GPU;
 import static legend.core.GameEngine.RENDERER;
+import static legend.game.Graphics.centreScreenX_1f8003dc;
+import static legend.game.Graphics.centreScreenY_1f8003de;
 import static legend.game.combat.Battle.seed_800fa754;
 import static legend.game.combat.SEffe.FUN_800cfb14;
 
@@ -136,7 +137,7 @@ public class ProjectileHitEffect14 implements Effect<EffectManagerParams.VoidTyp
             RENDERER.queueLine(this.obj, this.transforms, s1_0 + a2_0, screenVert[0], screenVert[1])
               .translucency(Translucency.B_PLUS_F)
               .colour((s4.r_34 >>> 8) / 255.0f, (s4.g_36 >>> 8) / 255.0f, (s4.b_38 >>> 8) / 255.0f)
-              .screenspaceOffset(GPU.getOffsetX(), GPU.getOffsetY());
+              .screenspaceOffset(centreScreenX_1f8003dc, centreScreenY_1f8003de);
           }
 
           //LAB_800d0460

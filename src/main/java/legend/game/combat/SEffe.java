@@ -114,6 +114,8 @@ import static legend.game.Graphics.GsGetLw;
 import static legend.game.Graphics.GsInitCoordinate2;
 import static legend.game.Graphics.GsSetFlatLight;
 import static legend.game.Graphics.GsSetLightMatrix;
+import static legend.game.Graphics.centreScreenX_1f8003dc;
+import static legend.game.Graphics.centreScreenY_1f8003de;
 import static legend.game.Graphics.getProjectionPlaneDistance;
 import static legend.game.Graphics.inverseWorldToScreenMatrix;
 import static legend.game.Graphics.lightColourMatrix_800c3508;
@@ -456,7 +458,7 @@ public final class SEffe {
       obj.delete(); // Mark for deletion after this frame
 
       RENDERER.queueModel(obj, transformMatrix, QueuedModelStandard.class)
-        .screenspaceOffset(GPU.getOffsetX(), GPU.getOffsetY())
+        .screenspaceOffset(centreScreenX_1f8003dc, centreScreenY_1f8003de)
         .depthOffset(depthOffset * 4);
     }
     //LAB_800e7930
@@ -1053,7 +1055,7 @@ public final class SEffe {
     final Obj obj = builder.build();
     obj.delete();
 
-    data.transforms.transfer.set(GPU.getOffsetX(), GPU.getOffsetY(), 0.0f);
+    data.transforms.transfer.set(centreScreenX_1f8003dc, centreScreenY_1f8003de, 0.0f);
     RENDERER.queueOrthoModel(obj, data.transforms, QueuedModelStandard.class);
 
     //LAB_801059c8
@@ -1245,7 +1247,7 @@ public final class SEffe {
 
     //LAB_80107b10
     // Button
-    renderText(InputCodepoints.getActionName(INPUT_ACTION_BTTL_ATTACK.get()), GPU.getOffsetX() + 87.85f, GPU.getOffsetY() + 8, UI_WHITE_SHADOWED);
+    renderText(InputCodepoints.getActionName(INPUT_ACTION_BTTL_ATTACK.get()), centreScreenX_1f8003dc + 87.85f, centreScreenY_1f8003de + 8, UI_WHITE_SHADOWED);
 
     // Button press red glow
     if(daddy.buttonPressGlowBrightnessFactor_11 != 0) {

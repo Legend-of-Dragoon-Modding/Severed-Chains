@@ -26,9 +26,10 @@ import org.joml.Vector3f;
 
 import java.util.Arrays;
 
-import static legend.core.GameEngine.GPU;
 import static legend.core.GameEngine.RENDERER;
 import static legend.core.GameEngine.SCRIPTS;
+import static legend.game.Graphics.centreScreenX_1f8003dc;
+import static legend.game.Graphics.centreScreenY_1f8003de;
 import static legend.game.Graphics.projectionPlaneDistance_1f8003f8;
 import static legend.game.Graphics.tmdGp0Tpage_1f8003ec;
 import static legend.game.Scus94491BpeSegment.rcos;
@@ -881,7 +882,7 @@ public class LmbAnimationEffect5c implements Effect<EffectManagerParams.AnimType
 
       for(int i = 0; i < this.zDepths.size(); i++) {
         this.transforms.identity();
-        this.transforms.transfer.set(GPU.getOffsetX(), GPU.getOffsetY(), this.zDepths.getFloat(i));
+        this.transforms.transfer.set(centreScreenX_1f8003dc, centreScreenY_1f8003de, this.zDepths.getFloat(i));
         RENDERER.queueOrthoModel(obj, this.transforms, QueuedModelStandard.class)
           .vertices(i * 6, 6);
       }

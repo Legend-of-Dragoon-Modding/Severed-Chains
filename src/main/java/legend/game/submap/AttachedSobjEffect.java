@@ -23,12 +23,13 @@ import org.joml.Math;
 import org.joml.Vector2f;
 import org.joml.Vector3f;
 
-import static legend.core.GameEngine.GPU;
 import static legend.core.GameEngine.GTE;
 import static legend.core.GameEngine.RENDERER;
 import static legend.core.MathHelper.flEq;
 import static legend.game.Graphics.GetTPage;
 import static legend.game.Graphics.GsGetLw;
+import static legend.game.Graphics.centreScreenX_1f8003dc;
+import static legend.game.Graphics.centreScreenY_1f8003de;
 import static legend.game.Graphics.lightColourMatrix_800c3508;
 import static legend.game.Graphics.lightDirectionMatrix_800c34e8;
 import static legend.game.Graphics.tmdGp0Tpage_1f8003ec;
@@ -352,7 +353,7 @@ public class AttachedSobjEffect {
         GsGetLw(this.tmdDustModel_800d4d40.modelParts_00[0].coord2_04, inst.transforms);
 
         RENDERER.queueModel(this.tmdDust, inst.transforms, QueuedModelTmd.class)
-          .screenspaceOffset(GPU.getOffsetX() + GTE.getScreenOffsetX() - 184, GPU.getOffsetY() + GTE.getScreenOffsetY() - 120)
+          .screenspaceOffset(centreScreenX_1f8003dc + GTE.getScreenOffsetX() - 184, centreScreenY_1f8003de + GTE.getScreenOffsetY() - 120)
           .depthOffset(this.tmdDustModel_800d4d40.zOffset_a0 * 4)
           .usePs1Depth(this.tmdDustModel_800d4d40.usePs1Depth)
           .lightDirection(lightDirectionMatrix_800c34e8)
@@ -387,7 +388,7 @@ public class AttachedSobjEffect {
         RENDERER.queueModel(this.footprints, inst.transforms, QueuedModelStandard.class)
           .vertices(inst.textureIndex_02 * 4, 4)
           .monochrome(inst.brightness_48)
-          .screenspaceOffset(GPU.getOffsetX() + GTE.getScreenOffsetX() - 184, GPU.getOffsetY() + GTE.getScreenOffsetY() - 120);
+          .screenspaceOffset(centreScreenX_1f8003dc + GTE.getScreenOffsetX() - 184, centreScreenY_1f8003de + GTE.getScreenOffsetY() - 120);
         inst.tick_04++;
       } else {
         inst.free();
@@ -416,7 +417,7 @@ public class AttachedSobjEffect {
         inst.centerY_2e -= 0.25f / (3 - vsyncMode_8007a3b8);
 
         inst.transforms.scaling(inst.size_08);
-        inst.transforms.transfer.set(GPU.getOffsetX() + screenOffsetX - inst.x_18 + inst.sxy0_20.x, GPU.getOffsetY() + screenOffsetY - inst.y_1c + inst.sxy0_20.y, inst.z_4c * 4.0f);
+        inst.transforms.transfer.set(centreScreenX_1f8003dc + screenOffsetX - inst.x_18 + inst.sxy0_20.x, centreScreenY_1f8003de + screenOffsetY - inst.y_1c + inst.sxy0_20.y, inst.z_4c * 4.0f);
         RENDERER.queueOrthoModel(this.quadDust, inst.transforms, QueuedModelStandard.class)
           .monochrome(inst.brightness_48);
         inst.tick_04++;
@@ -481,7 +482,7 @@ public class AttachedSobjEffect {
     final Obj obj = builder.build();
     obj.delete();
 
-    this.transforms.transfer.set(GPU.getOffsetX() + screenOffsetX, GPU.getOffsetY() + screenOffsetY, averageZ);
+    this.transforms.transfer.set(centreScreenX_1f8003dc + screenOffsetX, centreScreenY_1f8003de + screenOffsetY, averageZ);
     RENDERER.queueOrthoModel(obj, this.transforms, QueuedModelStandard.class);
   }
 

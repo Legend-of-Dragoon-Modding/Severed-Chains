@@ -1,14 +1,15 @@
 package legend.game.wmap;
 
-import legend.core.renderer.QueuedModelStandard;
 import legend.core.gpu.Bpp;
 import legend.core.gte.MV;
 import legend.core.renderer.Obj;
 import legend.core.renderer.QuadBuilder;
+import legend.core.renderer.QueuedModelStandard;
 import legend.core.renderer.Translucency;
 
-import static legend.core.GameEngine.GPU;
 import static legend.core.GameEngine.RENDERER;
+import static legend.game.Graphics.centreScreenX_1f8003dc;
+import static legend.game.Graphics.centreScreenY_1f8003de;
 
 public class ZoomOverlay {
   private static final WmapRectMetrics06[] zoomUiMetrics_800ef104 = {
@@ -36,7 +37,7 @@ public class ZoomOverlay {
         .bpp(Bpp.BITS_4)
         .clut(640, 502)
         .vramPos(640, 256)
-        .pos(GPU.getOffsetX() + zoomUiMetrics_800ef104[i].x_00 + 88.0f, GPU.getOffsetY() + zoomUiMetrics_800ef104[i].y_01 - 96.0f, 0.0f)
+        .pos(centreScreenX_1f8003dc + zoomUiMetrics_800ef104[i].x_00 + 88.0f, centreScreenY_1f8003de + zoomUiMetrics_800ef104[i].y_01 - 96.0f, 0.0f)
         .size(zoomUiMetrics_800ef104[i].w_04, zoomUiMetrics_800ef104[i].h_05)
         .uv(zoomUiMetrics_800ef104[i].u_02, zoomUiMetrics_800ef104[i].v_03)
         .translucency(Translucency.HALF_B_PLUS_HALF_F)
@@ -49,7 +50,7 @@ public class ZoomOverlay {
         .bpp(Bpp.BITS_4)
         .clut(640, i < 5 ? 502 : 503)
         .vramPos(640, 256)
-        .pos(GPU.getOffsetX() + zoomUiMetrics_800ef104[i].x_00 + 88.0f, GPU.getOffsetY() + zoomUiMetrics_800ef104[i].y_01 - 96.0f, 0.0f)
+        .pos(centreScreenX_1f8003dc + zoomUiMetrics_800ef104[i].x_00 + 88.0f, centreScreenY_1f8003de + zoomUiMetrics_800ef104[i].y_01 - 96.0f, 0.0f)
         .size(zoomUiMetrics_800ef104[i].w_04, zoomUiMetrics_800ef104[i].h_05)
         .uv(zoomUiMetrics_800ef104[i].u_02, zoomUiMetrics_800ef104[i].v_03);
 

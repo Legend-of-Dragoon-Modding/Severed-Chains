@@ -1,15 +1,16 @@
 package legend.game.wmap;
 
-import legend.core.renderer.QueuedModelStandard;
 import legend.core.gpu.Bpp;
 import legend.core.gte.MV;
+import legend.core.platform.input.InputCodepoints;
 import legend.core.renderer.Obj;
 import legend.core.renderer.QuadBuilder;
-import legend.core.platform.input.InputCodepoints;
+import legend.core.renderer.QueuedModelStandard;
 import legend.lodmod.LodMod;
 
-import static legend.core.GameEngine.GPU;
 import static legend.core.GameEngine.RENDERER;
+import static legend.game.Graphics.centreScreenX_1f8003dc;
+import static legend.game.Graphics.centreScreenY_1f8003de;
 import static legend.game.Graphics.vsyncMode_8007a3b8;
 import static legend.game.SItem.UI_WHITE_SHADOWED_RIGHT;
 import static legend.game.Scus94491BpeSegment_800b.tickCount_800bb0fc;
@@ -76,7 +77,7 @@ public class CoolonQueenFuryOverlay {
   public void render(final int mode) {
     final int oldZ = textZ_800bdf00;
     textZ_800bdf00 = 13;
-    renderText(InputCodepoints.getActionName(LodMod.INPUT_ACTION_WMAP_QUEEN_FURY_COOLON.get()), GPU.getOffsetX() + 98.0f, GPU.getOffsetY() + 87.0f, UI_WHITE_SHADOWED_RIGHT);
+    renderText(InputCodepoints.getActionName(LodMod.INPUT_ACTION_WMAP_QUEEN_FURY_COOLON.get()), centreScreenX_1f8003dc + 98.0f, centreScreenY_1f8003de + 87.0f, UI_WHITE_SHADOWED_RIGHT);
     textZ_800bdf00 = oldZ;
 
     final int iconState;
@@ -89,7 +90,7 @@ public class CoolonQueenFuryOverlay {
       icon = this.queenFurySprites;
     }
 
-    this.iconTransforms.transfer.set(GPU.getOffsetX() + 106.0f, GPU.getOffsetY() + 84.0f, 52.0f);
+    this.iconTransforms.transfer.set(centreScreenX_1f8003dc + 106.0f, centreScreenY_1f8003de + 84.0f, 52.0f);
     RENDERER
       .queueOrthoModel(icon, this.iconTransforms, QueuedModelStandard.class)
       .vertices(iconState * 4, 4)

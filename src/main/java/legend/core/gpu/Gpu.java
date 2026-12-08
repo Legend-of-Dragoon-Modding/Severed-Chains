@@ -48,9 +48,6 @@ public class Gpu {
 
   private Mesh displayMesh;
 
-  private short offsetX;
-  private short offsetY;
-
   private final List<GpuCommandCopyVramToVram> vramCopyQueue = new ArrayList<>();
 
   public void init() {
@@ -250,11 +247,6 @@ public class Gpu {
     this.vramCopyQueue.clear();
   }
 
-  public void drawingOffset(final int x, final int y) {
-    this.offsetX = (short)x;
-    this.offsetY = (short)y;
-  }
-
   public void drawVram() {
     RENDERER.setProjectionMode(ProjectionMode._2D);
     RENDERER.api().translucency(null);
@@ -269,14 +261,6 @@ public class Gpu {
     this.vramTexture24.use();
     this.vramTexture24.data(0, 0, STANDARD_VRAM_WIDTH, STANDARD_VRAM_HEIGHT, TextureDataType.UBYTE, this.vram24);
     this.displayMesh.draw();
-  }
-
-  public int getOffsetX() {
-    return this.offsetX;
-  }
-
-  public int getOffsetY() {
-    return this.offsetY;
   }
 
   public int getPixel(final int x, final int y) {

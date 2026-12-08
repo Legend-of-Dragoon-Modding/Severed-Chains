@@ -100,8 +100,6 @@ public final class Graphics {
     zMax_1f8003cc = (1 << orderingTableBits) - 2;
 
     //LAB_80013040
-    GsSetDrawBuffOffset();
-
     //LAB_80013060
     GsInitGraph(width_8004dd34, height_8004dd34);
 
@@ -205,7 +203,6 @@ public final class Graphics {
     GsInit3D();
 
     initDisplay(displayWidth, displayHeight);
-    GsSetDrawBuffOffset();
   }
 
   /**
@@ -217,8 +214,6 @@ public final class Graphics {
   @Method(0x8003bca4L)
   public static void GsInitGraph2(final int displayWidth, final int displayHeight) {
     ResetGraph();
-
-    GPU.drawingOffset(0, 0);
     RENDERER.setProjectionSize(displayWidth == 384 ? 368 : displayWidth, displayHeight);
   }
 
@@ -240,11 +235,6 @@ public final class Graphics {
     centreScreenY_1f8003de = 0;
 
     PSDCNT_800c34d0 = 1;
-  }
-
-  @Method(0x8003c1c0L)
-  public static void GsSetDrawBuffOffset() {
-    GPU.drawingOffset(centreScreenX_1f8003dc, centreScreenY_1f8003de);
   }
 
   /// Swaps double buffers.
@@ -296,7 +286,6 @@ public final class Graphics {
   public static void setDrawOffset() {
     centreScreenX_1f8003dc = displayWidth_1f8003e0 / 2;
     centreScreenY_1f8003de = displayHeight_1f8003e4 / 2;
-    GsSetDrawBuffOffset();
   }
 
   /**

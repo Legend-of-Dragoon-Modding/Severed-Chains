@@ -97,6 +97,8 @@ import static legend.game.Graphics.GsGetLw;
 import static legend.game.Graphics.GsInitCoordinate2;
 import static legend.game.Graphics.GsSetFlatLight;
 import static legend.game.Graphics.GsSetRefView2L;
+import static legend.game.Graphics.centreScreenX_1f8003dc;
+import static legend.game.Graphics.centreScreenY_1f8003de;
 import static legend.game.Graphics.clearBlue_800babc0;
 import static legend.game.Graphics.clearGreen_800bb104;
 import static legend.game.Graphics.clearRed_8007a3a8;
@@ -1477,8 +1479,8 @@ public class WMap extends EngineState<WMap> {
 
     // Player arrow on map
     final int u = (int)(tickCount_800bb0fc / (3.0f / vsyncMode_8007a3b8)) & 0x7;
-    float x = GPU.getOffsetX() + playerArrowXy.x - modelAndAnimData.mapArrow.getSize() / 2.0f;
-    float y = GPU.getOffsetY() + playerArrowXy.y - modelAndAnimData.mapArrow.getSize() - (zoomState == ZoomState.WORLD_3 ? 8 : 0); // Needs adjustment since we shifted the world map MCQ 8 pixels down
+    float x = centreScreenX_1f8003dc + playerArrowXy.x - modelAndAnimData.mapArrow.getSize() / 2.0f;
+    float y = centreScreenY_1f8003de + playerArrowXy.y - modelAndAnimData.mapArrow.getSize() - (zoomState == ZoomState.WORLD_3 ? 8 : 0); // Needs adjustment since we shifted the world map MCQ 8 pixels down
     modelAndAnimData.mapArrow.render(u, 0, x, y, 100.0f);
 
     if(modelAndAnimData.zoomState_1f8 == ZoomState.WORLD_3) {
@@ -1499,8 +1501,8 @@ public class WMap extends EngineState<WMap> {
       if(destinationIndex != 0) {
         //LAB_800d4608
         // Destination arrow on map
-        x = GPU.getOffsetX() + wmapDestinationMarkers_800f5a6c[destinationIndex].x_24 - 160;
-        y = GPU.getOffsetY() + wmapDestinationMarkers_800f5a6c[destinationIndex].y_26 - 120;
+        x = centreScreenX_1f8003dc + wmapDestinationMarkers_800f5a6c[destinationIndex].x_24 - 160;
+        y = centreScreenY_1f8003de + wmapDestinationMarkers_800f5a6c[destinationIndex].y_26 - 120;
         modelAndAnimData.mapArrow.render(u, 1, x, y, 100.0f);
 
         final String placeName = places_800f0234[wmapDestinationMarkers_800f5a6c[destinationIndex].placeIndex_28].name_00;
@@ -1929,7 +1931,7 @@ public class WMap extends EngineState<WMap> {
         .bpp(Bpp.BITS_4)
         .clut(640, 497)
         .vramPos(640, 256)
-        .pos(GPU.getOffsetX() - 144.0f, GPU.getOffsetY() - 104.0f, 54.0f)
+        .pos(centreScreenX_1f8003dc - 144.0f, centreScreenY_1f8003de - 104.0f, 54.0f)
         .size(128.0f, 24.0f)
         .uv(128.0f, this.mapState_800c6798.continent_00.continentNum * 24.0f)
         .build();
@@ -2889,7 +2891,7 @@ public class WMap extends EngineState<WMap> {
       //LAB_800dc484
       final int left = coolonWarpDest_800ef228[i].x_18;
       final int top = coolonWarpDest_800ef228[i].y_1a;
-      modelAndAnimData.coolonPlaceMarker.render(u, 2, GPU.getOffsetX() + left, GPU.getOffsetY() + top, z);
+      modelAndAnimData.coolonPlaceMarker.render(u, 2, centreScreenX_1f8003dc + left, centreScreenY_1f8003de + top, z);
     }
 
     //LAB_800dc734
@@ -2898,7 +2900,7 @@ public class WMap extends EngineState<WMap> {
 
     // Selection arrow
     u = (int)(tickCount_800bb0fc / (3.0f / vsyncMode_8007a3b8)) & 0x7;
-    modelAndAnimData.mapArrow.render(u, 2, GPU.getOffsetX() + x, GPU.getOffsetY() + y, 68.0f);
+    modelAndAnimData.mapArrow.render(u, 2, centreScreenX_1f8003dc + x, centreScreenY_1f8003de + y, 68.0f);
 
     if(destSelected) {
       //LAB_800dcbf4
@@ -3496,7 +3498,7 @@ public class WMap extends EngineState<WMap> {
     final Obj obj = builder.build();
     obj.delete();
 
-    transforms.transfer.set(GPU.getOffsetX(), GPU.getOffsetY(), 400.0f);
+    transforms.transfer.set(centreScreenX_1f8003dc, centreScreenY_1f8003de, 400.0f);
     RENDERER.queueOrthoModel(obj, transforms, QueuedModelStandard.class);
 
     //LAB_800e2770
@@ -4202,8 +4204,8 @@ public class WMap extends EngineState<WMap> {
           508,
           448,
           256,
-          GPU.getOffsetX() + 20,
-          GPU.getOffsetY() - 95,
+          centreScreenX_1f8003dc + 20,
+          centreScreenY_1f8003de - 95,
           120,
           90,
           0,
@@ -5788,7 +5790,7 @@ public class WMap extends EngineState<WMap> {
                   //LAB_800ec8a4
                   cloud.queueZ = i < 12 ? 556.0f : (orderingTableSize_1f8003c8 - 4.0f) * 4.0f;
                   cloud.transforms.scaling(sx1 - sx0, sy2 - sy0, 1.0f);
-                  cloud.transforms.transfer.set(GPU.getOffsetX() + sx0, GPU.getOffsetY() + sy0, cloud.queueZ);
+                  cloud.transforms.transfer.set(centreScreenX_1f8003dc + sx0, centreScreenY_1f8003de + sy0, cloud.queueZ);
                   RENDERER.queueOrthoModel(modelAndAnimData.atmosphericEffectSprites[i % 3], cloud.transforms, QueuedModelStandard.class)
                     .monochrome(i < 12 ? cloud.brightness_5c : cloud.brightness_5c / 3.0f);
                 }
@@ -5903,7 +5905,7 @@ public class WMap extends EngineState<WMap> {
                 snowflake.snowTick_50 = (snowflake.snowTick_50 + 1.0f / (3.0f / vsyncMode_8007a3b8)) % 12;
                 final int index = (int)(snowflake.snowTick_50 / 2.0f);
                 snowflake.transforms.scaling(sx1 - sx0, sy2 - sy0, 1.0f);
-                snowflake.transforms.transfer.set(GPU.getOffsetX() + sx0, GPU.getOffsetY() + sy0, 556.0f);
+                snowflake.transforms.transfer.set(centreScreenX_1f8003dc + sx0, centreScreenY_1f8003de + sy0, 556.0f);
                 RENDERER.queueOrthoModel(modelAndAnimData.atmosphericEffectSprites[index], snowflake.transforms, QueuedModelStandard.class)
                   .monochrome(snowflake.brightness_5c);
               }
@@ -6122,7 +6124,7 @@ public class WMap extends EngineState<WMap> {
                   }
 
                   smoke.transforms.scaling(transformedSize);
-                  smoke.transforms.transfer.set(GPU.getOffsetX() + sx0, GPU.getOffsetY() + sy0, z * 4.0f);
+                  smoke.transforms.transfer.set(centreScreenX_1f8003dc + sx0, centreScreenY_1f8003de + sy0, z * 4.0f);
                   RENDERER.queueOrthoModel(smoke.objs[index], smoke.transforms, QueuedModelStandard.class)
                     .monochrome((0x80 - smoke.scaleAndColourFade_50) / 255.0f);
 

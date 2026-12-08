@@ -19,9 +19,10 @@ import org.joml.Vector3f;
 
 import java.util.Arrays;
 
-import static legend.core.GameEngine.GPU;
 import static legend.core.GameEngine.RENDERER;
 import static legend.core.GameEngine.SCRIPTS;
+import static legend.game.Graphics.centreScreenX_1f8003dc;
+import static legend.game.Graphics.centreScreenY_1f8003de;
 import static legend.game.Graphics.displayHeight_1f8003e4;
 import static legend.game.Graphics.displayWidth_1f8003e0;
 import static legend.game.Scus94491BpeSegment.rand;
@@ -210,7 +211,7 @@ public class LensFlareEffect50 implements Effect<EffectManagerParams.VoidType> {
     for(int i = 0; i < this.visibleFlareIndices.size(); i++) {
       final int flareIndex = this.visibleFlareIndices.getInt(i);
       this.transforms.identity();
-      this.transforms.transfer.set(GPU.getOffsetX(), GPU.getOffsetY(), 120.0f);
+      this.transforms.transfer.set(centreScreenX_1f8003dc, centreScreenY_1f8003de, 120.0f);
       if(flareIndex == 0) {
         vertexIndexOffset = 18;
         RENDERER.queueOrthoModel(obj, this.transforms, QueuedModelStandard.class)

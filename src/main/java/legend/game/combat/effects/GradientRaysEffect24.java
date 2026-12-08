@@ -15,8 +15,9 @@ import org.joml.Vector3f;
 
 import java.util.Arrays;
 
-import static legend.core.GameEngine.GPU;
 import static legend.core.GameEngine.RENDERER;
+import static legend.game.Graphics.centreScreenX_1f8003dc;
+import static legend.game.Graphics.centreScreenY_1f8003de;
 import static legend.game.Graphics.inverseWorldToScreenMatrix;
 import static legend.game.combat.SEffe.calculateEffectTransforms;
 
@@ -212,7 +213,7 @@ public class GradientRaysEffect24 implements Effect<EffectManagerParams.VoidType
       final Obj obj = builder.build();
       obj.delete();
 
-      this.renderTransforms.transfer.set(GPU.getOffsetX(), GPU.getOffsetY(), z * 4);
+      this.renderTransforms.transfer.set(centreScreenX_1f8003dc, centreScreenY_1f8003de, z * 4);
       RENDERER.queueOrthoModel(obj, this.renderTransforms, QueuedModelStandard.class);
     }
     //LAB_8010ae18

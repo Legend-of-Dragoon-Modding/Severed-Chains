@@ -17,9 +17,10 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-import static legend.core.GameEngine.GPU;
 import static legend.core.GameEngine.RENDERER;
 import static legend.game.Graphics.GsInitCoordinate2;
+import static legend.game.Graphics.centreScreenX_1f8003dc;
+import static legend.game.Graphics.centreScreenY_1f8003de;
 import static legend.game.Graphics.vsyncMode_8007a3b8;
 import static legend.game.Scus94491BpeSegment.simpleRand;
 
@@ -315,7 +316,7 @@ public class SmokeParticleEffect {
 
         //LAB_800f4084
         this.transforms.scaling(inst.size_28, inst.size_28, 1.0f);
-        this.transforms.transfer.set(GPU.getOffsetX() + x, GPU.getOffsetY() + y, inst.z_34);
+        this.transforms.transfer.set(centreScreenX_1f8003dc + x, centreScreenY_1f8003de + y, inst.z_34);
         RENDERER.queueOrthoModel(this.particle, this.transforms, QueuedModelStandard.class)
           .monochrome(brightness);
 
@@ -408,7 +409,7 @@ public class SmokeParticleEffect {
 
         //LAB_800eff7c
         this.transforms.scaling(inst.size_28, inst.size_28, 1.0f);
-        this.transforms.transfer.set(GPU.getOffsetX() + x, GPU.getOffsetY() + y, 160.0f);
+        this.transforms.transfer.set(centreScreenX_1f8003dc + x, centreScreenY_1f8003de + y, 160.0f);
         RENDERER.queueOrthoModel(this.particle, this.transforms, QueuedModelStandard.class)
           .monochrome(inst.brightness_30);
 

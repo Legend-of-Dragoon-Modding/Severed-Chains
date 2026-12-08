@@ -1,17 +1,18 @@
 package legend.game.combat.effects;
 
 import legend.core.MathHelper;
-import legend.core.renderer.QueuedModelStandard;
 import legend.core.gpu.Bpp;
 import legend.core.gte.MV;
 import legend.core.memory.Method;
 import legend.core.renderer.Obj;
 import legend.core.renderer.QuadBuilder;
+import legend.core.renderer.QueuedModelStandard;
 import legend.core.renderer.Translucency;
 import org.joml.Vector3f;
 
-import static legend.core.GameEngine.GPU;
 import static legend.core.GameEngine.RENDERER;
+import static legend.game.Graphics.centreScreenX_1f8003dc;
+import static legend.game.Graphics.centreScreenY_1f8003de;
 import static legend.game.Graphics.projectionPlaneDistance_1f8003f8;
 import static legend.game.Graphics.worldToScreenMatrix_800c3548;
 
@@ -104,7 +105,7 @@ public class GenericSpriteEffect24 {
         //LAB_800e7a38
         final float zDepth = MathHelper.safeDiv(projectionPlaneDistance_1f8003f8 * 0x1000 / 4.0f, finalTranslation.z / 4.0f);
 
-        this.transforms.transfer.set(GPU.getOffsetX() + x0, GPU.getOffsetY() + y0, z * 4);
+        this.transforms.transfer.set(centreScreenX_1f8003dc + x0, centreScreenY_1f8003de + y0, z * 4);
         this.transforms
           .rotationZ(this.angle_20)
           .scale(this.scaleX_1c / 8.0f * zDepth / 8.0f, this.scaleY_1e / 8.0f * zDepth / 8.0f, 1.0f);
