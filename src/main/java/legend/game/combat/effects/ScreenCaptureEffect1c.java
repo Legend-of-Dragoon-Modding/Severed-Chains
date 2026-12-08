@@ -128,7 +128,16 @@ public class ScreenCaptureEffect1c implements Effect<EffectManagerParams.VoidTyp
     if((manager.params_10.flags_00 & 0x40) != 0) {
       this.normalizedLightingDirection_800fb8d0.mul(transforms, this.normal);
       this.normal.add(transforms.transfer.x / 4096.0f, transforms.transfer.y / 4096.0f, transforms.transfer.z / 4096.0f);
-      GTE.normalColour(this.normal, 0xffffff, rgb);
+
+      final Vector3f colourTemp = new Vector3f();
+
+      MathHelper.clamp(this.normal.mul(GTE.lightDirection, colourTemp), 0.0f, Float.MAX_VALUE)
+        .mul(GTE.lightColour)
+        .add(GTE.backgroundColour);
+
+      rgb.x = (int)Math.clamp(0xff * colourTemp.x, 0, 0xff);
+      rgb.y = (int)Math.clamp(0xff * colourTemp.y, 0, 0xff);
+      rgb.z = (int)Math.clamp(0xff * colourTemp.z, 0, 0xff);
     } else {
       //LAB_8010bd6c
       rgb.set(0x80, 0x80, 0x80);
