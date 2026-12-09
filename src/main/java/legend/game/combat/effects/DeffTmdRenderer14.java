@@ -9,13 +9,9 @@ import legend.game.scripting.ScriptState;
 import legend.game.tmd.TmdObjTable1c;
 import org.joml.Matrix4f;
 
-import static legend.core.GameEngine.GTE;
 import static legend.core.GameEngine.RENDERER;
 import static legend.game.EngineStates.currentEngineState_8004dd04;
-import static legend.game.Graphics.GsSetLightMatrix;
 import static legend.game.Graphics.inverseWorldToScreenMatrix;
-import static legend.game.Graphics.lightColourMatrix_800c3508;
-import static legend.game.Graphics.lightDirectionMatrix_800c34e8;
 import static legend.game.Graphics.projectionPlaneDistance_1f8003f8;
 import static legend.game.Graphics.tmdGp0Tpage_1f8003ec;
 import static legend.game.Graphics.zMax_1f8003cc;
@@ -73,8 +69,6 @@ public class DeffTmdRenderer14 implements Effect<EffectManagerParams.AnimType> {
         }
 
         //LAB_8011833c
-        GsSetLightMatrix(this.transforms);
-
         this.glTransforms.set(this.transforms).setTranslation(this.transforms.transfer);
         this.glTransforms.mulLocal(inverseWorldToScreenMatrix);
 
@@ -85,9 +79,7 @@ public class DeffTmdRenderer14 implements Effect<EffectManagerParams.AnimType> {
 
         RENDERER.queueModel(this.tmd_08.getObj(), this.glTransforms, QueuedModelBattleTmd.class)
           .depthOffset(manager.params_10.z_22 * 4)
-          .lightDirection(lightDirectionMatrix_800c34e8)
-          .lightColour(lightColourMatrix_800c3508)
-          .backgroundColour(GTE.backgroundColour)
+          .standardLighting()
           .ctmdFlags(0x20 | ((manager.params_10.flags_00 & 0x4000_0000) != 0 ? 0x12 : 0x0))
           .tmdTranslucency(tmdGp0Tpage_1f8003ec >>> 5 & 0b11)
           .battleColour(((Battle)currentEngineState_8004dd04)._800c6930.colour_00);

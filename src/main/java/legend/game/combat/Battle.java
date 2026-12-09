@@ -197,7 +197,6 @@ import static legend.game.Graphics.GetTPage;
 import static legend.game.Graphics.GsGetLw;
 import static legend.game.Graphics.GsInitCoordinate2;
 import static legend.game.Graphics.GsSetFlatLight;
-import static legend.game.Graphics.GsSetLightMatrix;
 import static legend.game.Graphics.centreScreenY_1f8003de;
 import static legend.game.Graphics.clearBlue_800babc0;
 import static legend.game.Graphics.clearGreen_800bb104;
@@ -205,8 +204,6 @@ import static legend.game.Graphics.clearRed_8007a3a8;
 import static legend.game.Graphics.displayHeight_1f8003e4;
 import static legend.game.Graphics.getProjectionPlaneDistance;
 import static legend.game.Graphics.getScreenOffset;
-import static legend.game.Graphics.lightColourMatrix_800c3508;
-import static legend.game.Graphics.lightDirectionMatrix_800c34e8;
 import static legend.game.Graphics.projectionPlaneDistance_1f8003f8;
 import static legend.game.Graphics.resizeDisplay;
 import static legend.game.Graphics.setDepthResolution;
@@ -8023,13 +8020,10 @@ public class Battle extends EngineState<Battle> {
 
       if((partBit & stage.flags_5e4) == 0) {
         GsGetLw(part.coord2_04, lw);
-        GsSetLightMatrix(lw);
 
         RENDERER.queueModel(part.tmd_08.getObj(), lw, QueuedModelBattleTmd.class)
           .depthOffset(stage.z_5e8 * 4)
-          .lightDirection(lightDirectionMatrix_800c34e8)
-          .lightColour(lightColourMatrix_800c3508)
-          .backgroundColour(GTE.backgroundColour)
+          .standardLighting()
           .ctmdFlags((part.attribute_00 & 0x4000_0000) != 0 ? 0x12 : 0x0)
           .battleColour(this._800c6930.colour_00);
       }

@@ -13,9 +13,7 @@ import legend.core.renderer.Texture;
 import legend.game.combat.deff.DeffPart;
 import legend.game.scripting.ScriptState;
 import org.joml.Vector3f;
-import org.joml.Vector3i;
 
-import static legend.core.GameEngine.GTE;
 import static legend.core.GameEngine.RENDERER;
 import static legend.game.Graphics.worldToScreenMatrix_800c3548;
 import static legend.game.combat.Battle.deffManager_800c693c;
@@ -123,31 +121,6 @@ public class ScreenCaptureEffect1c implements Effect<EffectManagerParams.VoidTyp
   // also @Method(0x8010b594L) renderImagoInstantDeathCapture
   @Method(0x8010bc60L)
   private void renderScreenCapture(final EffectManagerData6c<EffectManagerParams.VoidType> manager, final MV transforms) {
-    final Vector3i rgb = new Vector3i();
-
-    if((manager.params_10.flags_00 & 0x40) != 0) {
-      this.normalizedLightingDirection_800fb8d0.mul(transforms, this.normal);
-      this.normal.add(transforms.transfer.x / 4096.0f, transforms.transfer.y / 4096.0f, transforms.transfer.z / 4096.0f);
-
-      final Vector3f colourTemp = new Vector3f();
-
-      MathHelper.clamp(this.normal.mul(GTE.lightDirection, colourTemp), 0.0f, Float.MAX_VALUE)
-        .mul(GTE.lightColour)
-        .add(GTE.backgroundColour);
-
-      rgb.x = (int)Math.clamp(0xff * colourTemp.x, 0, 0xff);
-      rgb.y = (int)Math.clamp(0xff * colourTemp.y, 0, 0xff);
-      rgb.z = (int)Math.clamp(0xff * colourTemp.z, 0, 0xff);
-    } else {
-      //LAB_8010bd6c
-      rgb.set(0x80, 0x80, 0x80);
-    }
-
-    //LAB_8010bd7c
-    rgb.x = rgb.x * manager.params_10.colour_1c.x / 128;
-    rgb.y = rgb.y * manager.params_10.colour_1c.y / 128;
-    rgb.z = rgb.z * manager.params_10.colour_1c.z / 128;
-
     //LAB_8010be14
     this.vert.z = this.screenspaceW_10 / 2;
     this.vert.y = this.screenspaceH_14 / 2;
@@ -166,6 +139,6 @@ public class ScreenCaptureEffect1c implements Effect<EffectManagerParams.VoidTyp
     this.transforms.scale(this.screenspaceW_10, this.screenspaceH_14, 1);
     RENDERER.queueModel(this.screenshot, this.transforms, QueuedModelStandard.class)
       .texture(this.texture)
-      .colour(rgb.x / 128.0f, rgb.y / 128.0f, rgb.z / 128.0f);
+      .colour(manager.params_10.colour_1c.x / 128.0f, manager.params_10.colour_1c.y / 128.0f, manager.params_10.colour_1c.z / 128.0f);
   }
 }

@@ -20,13 +20,9 @@ import org.joml.Vector3f;
 import javax.annotation.Nullable;
 import java.util.Arrays;
 
-import static legend.core.GameEngine.GTE;
 import static legend.core.GameEngine.RENDERER;
 import static legend.game.EngineStates.currentEngineState_8004dd04;
-import static legend.game.Graphics.GsSetLightMatrix;
 import static legend.game.Graphics.inverseWorldToScreenMatrix;
-import static legend.game.Graphics.lightColourMatrix_800c3508;
-import static legend.game.Graphics.lightDirectionMatrix_800c34e8;
 import static legend.game.Graphics.tmdGp0Tpage_1f8003ec;
 import static legend.game.Graphics.zMax_1f8003cc;
 import static legend.game.Graphics.zMin;
@@ -104,8 +100,6 @@ public class TmdParticle extends ParticleEffectData98 {
       }
 
       //LAB_800fcf94
-      GsSetLightMatrix(this.particleTransforms);
-
       this.glTransforms.set(this.particleTransforms).setTranslation(this.particleTransforms.transfer);
 
       if((particleMetrics.flags_00 & 0x400_0000) == 0) {
@@ -129,9 +123,7 @@ public class TmdParticle extends ParticleEffectData98 {
       zMin = 0xb;
 
       RENDERER.queueModel(obj, this.glTransforms, QueuedModelBattleTmd.class)
-        .lightDirection(lightDirectionMatrix_800c34e8)
-        .lightColour(lightColourMatrix_800c3508)
-        .backgroundColour(GTE.backgroundColour)
+        .standardLighting()
         .ctmdFlags((particleMetrics.flags_00 & 0x4000_0000) != 0 ? 0x12 : 0x0)
         .tmdTranslucency(tmdGp0Tpage_1f8003ec >>> 5 & 0b11)
         .battleColour(((Battle)currentEngineState_8004dd04)._800c6930.colour_00);

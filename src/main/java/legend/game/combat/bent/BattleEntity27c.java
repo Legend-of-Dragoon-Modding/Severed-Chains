@@ -38,14 +38,10 @@ import java.util.HashSet;
 import java.util.Set;
 
 import static legend.core.GameEngine.EVENTS;
-import static legend.core.GameEngine.GTE;
 import static legend.core.GameEngine.REGISTRIES;
 import static legend.core.GameEngine.RENDERER;
 import static legend.game.EngineStates.currentEngineState_8004dd04;
 import static legend.game.Graphics.GsGetLw;
-import static legend.game.Graphics.GsSetLightMatrix;
-import static legend.game.Graphics.lightColourMatrix_800c3508;
-import static legend.game.Graphics.lightDirectionMatrix_800c34e8;
 import static legend.game.Graphics.tmdGp0Tpage_1f8003ec;
 import static legend.game.Models.animateModel;
 import static legend.game.Models.applyModelRotationAndScale;
@@ -777,14 +773,11 @@ public abstract class BattleEntity27c extends BattleObject {
         final ModelPart10 part = model.modelParts_00[i];
 
         GsGetLw(part.coord2_04, this.lw);
-        GsSetLightMatrix(this.lw);
 
         final QueuedModelBattleTmd queue = RENDERER.queueModel(model.modelParts_00[i].tmd_08.getObj(), this.lw, QueuedModelBattleTmd.class)
           .depthOffset(model.zOffset_a0 * 4)
           .usePs1Depth(model.usePs1Depth)
-          .lightDirection(lightDirectionMatrix_800c34e8)
-          .lightColour(lightColourMatrix_800c3508)
-          .backgroundColour(GTE.backgroundColour)
+          .standardLighting()
           .ctmdFlags((part.attribute_00 & 0x4000_0000) != 0 ? 0x12 : 0x0)
           .tmdTranslucency(tmdGp0Tpage_1f8003ec >>> 5 & 0b11)
           .battleColour(((Battle)currentEngineState_8004dd04)._800c6930.colour_00);

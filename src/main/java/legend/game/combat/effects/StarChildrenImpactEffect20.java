@@ -13,13 +13,11 @@ import org.joml.Vector3f;
 import java.util.Arrays;
 
 import static legend.core.GameEngine.RENDERER;
-import static legend.game.Graphics.GsSetLightMatrix;
 import static legend.game.Graphics.tmdGp0Tpage_1f8003ec;
 import static legend.game.Graphics.zMax_1f8003cc;
 import static legend.game.Graphics.zMin;
 import static legend.game.combat.SEffe.FUN_800e61e4;
 import static legend.game.combat.SEffe.FUN_800e62a8;
-import static legend.game.combat.SEffe.calculateEffectTransforms;
 
 public class StarChildrenImpactEffect20 implements Effect<EffectManagerParams.VoidType> {
   // public int count_00;
@@ -28,7 +26,6 @@ public class StarChildrenImpactEffect20 implements Effect<EffectManagerParams.Vo
 
   private final MV modelTransforms = new MV();
   private final Vector3f scale = new Vector3f();
-  private final MV lightingTransforms = new MV();
 
   private Obj shockwaveObj;
   private Obj explosionObj;
@@ -120,7 +117,6 @@ public class StarChildrenImpactEffect20 implements Effect<EffectManagerParams.Vo
         final StarChildrenImpactEffectInstancea8 impact = this.impactArray_08[i];
 
         if(impact.renderImpact_00) {
-          calculateEffectTransforms(this.lightingTransforms, manager);
           final int stageNum = impact.animationFrame_a2 >= 10 ? 1 : 0;
           final float scaleX = impact.scale_6c[stageNum].x * manager.params_10.scale_16.x;
           final float scaleY = impact.scale_6c[stageNum].y * manager.params_10.scale_16.y;
@@ -134,7 +130,6 @@ public class StarChildrenImpactEffect20 implements Effect<EffectManagerParams.Vo
           }
 
           //LAB_8010f50c
-          GsSetLightMatrix(this.lightingTransforms);
           this.modelTransforms.rotationXYZ(impact.rotation_2c[stageNum]);
           this.modelTransforms.transfer.set(impact.translation_0c[stageNum]).add(manager.params_10.trans_04);
           this.scale.set(scaleX, scaleY, scaleZ);

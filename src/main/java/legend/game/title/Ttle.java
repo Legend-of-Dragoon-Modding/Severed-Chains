@@ -88,8 +88,6 @@ import static legend.game.FullScreenEffects.startFadeEffect;
 import static legend.game.Graphics.GsGetLw;
 import static legend.game.Graphics.GsInitCoordinate2;
 import static legend.game.Graphics.GsSetRefView2L;
-import static legend.game.Graphics.lightColourMatrix_800c3508;
-import static legend.game.Graphics.lightDirectionMatrix_800c34e8;
 import static legend.game.Graphics.resizeDisplay;
 import static legend.game.Graphics.setProjectionPlaneDistance;
 import static legend.game.Graphics.vsyncMode_8007a3b8;
@@ -1362,9 +1360,8 @@ public class Ttle extends EngineState<Ttle> {
       RENDERER.queueModel(this._800c66d0.dobj2s_00[i].tmd_08.getObj(), lw, QueuedModelTmd.class)
         .monochrome(this.flameColour / 128.0f)
         .screenspaceOffset(8.0f, 0.0f)
-        .lightDirection(lightDirectionMatrix_800c34e8)
-        .lightColour(lightColourMatrix_800c3508)
-        .backgroundColour(GTE.backgroundColour);
+        .standardLighting()
+      ;
     }
 
     //LAB_800cb904

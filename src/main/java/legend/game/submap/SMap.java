@@ -134,8 +134,6 @@ import static legend.game.Graphics.GsInitCoordinate2;
 import static legend.game.Graphics.GsSetFlatLight;
 import static legend.game.Graphics.centreScreenX_1f8003dc;
 import static legend.game.Graphics.centreScreenY_1f8003de;
-import static legend.game.Graphics.lightColourMatrix_800c3508;
-import static legend.game.Graphics.lightDirectionMatrix_800c34e8;
 import static legend.game.Graphics.orderingTableBits_1f8003c0;
 import static legend.game.Graphics.resizeDisplay;
 import static legend.game.Graphics.tmdGp0Tpage_1f8003ec;
@@ -1284,9 +1282,8 @@ public class SMap extends EngineState<SMap> {
       .queueModel(modelPart.tmd_08.getObj(), this.smapShadowLw, QueuedModelTmd.class)
       .screenspaceOffset(centreScreenX_1f8003dc + GTE.getScreenOffsetX() - 184, centreScreenY_1f8003de + GTE.getScreenOffsetY() - 120)
       .depthOffset(shadowModel_800bda10.zOffset_a0 * 4)
-      .lightDirection(lightDirectionMatrix_800c34e8)
-      .lightColour(lightColourMatrix_800c3508)
-      .backgroundColour(GTE.backgroundColour);
+      .standardLighting()
+    ;
 
     partCoord.flg--;
   }
@@ -1308,9 +1305,7 @@ public class SMap extends EngineState<SMap> {
           .screenspaceOffset(centreScreenX_1f8003dc + GTE.getScreenOffsetX() - 184, centreScreenY_1f8003de + GTE.getScreenOffsetY() - 120)
           .depthOffset(model.zOffset_a0 * 4)
           .usePs1Depth(model.usePs1Depth)
-          .lightDirection(lightDirectionMatrix_800c34e8)
-          .lightColour(lightColourMatrix_800c3508)
-          .backgroundColour(GTE.backgroundColour)
+          .standardLighting()
           .tmdTranslucency(tmdGp0Tpage_1f8003ec >>> 5 & 0b11)
           // Fix for chest shadow rendering on top of lid (GH#1408)
           .translucentDepthComparator(DepthComparator.LESS)

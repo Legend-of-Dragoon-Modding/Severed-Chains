@@ -274,14 +274,6 @@ public final class Graphics {
     //LAB_8003c468
   }
 
-  private static final Matrix3f lightSource = new Matrix3f();
-
-  @Method(0x8003c4a0L)
-  public static void GsSetLightMatrix(final Matrix3f mp) {
-    lightDirectionMatrix_800c34e8.mul(mp, lightSource);
-    GTE.setLightSourceMatrix(lightSource);
-  }
-
   @Method(0x8003c5e0L)
   public static void setDrawOffset() {
     centreScreenX_1f8003dc = displayWidth_1f8003e0 / 2;
@@ -345,8 +337,6 @@ public final class Graphics {
     }
 
     //LAB_8003cb34
-    GTE.setLightColourMatrix(lightColourMatrix_800c3508);
-
     //LAB_8003cb88
     return 0;
   }

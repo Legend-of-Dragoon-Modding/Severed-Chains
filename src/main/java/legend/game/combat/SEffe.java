@@ -113,13 +113,10 @@ import static legend.game.Graphics.GetClut;
 import static legend.game.Graphics.GsGetLw;
 import static legend.game.Graphics.GsInitCoordinate2;
 import static legend.game.Graphics.GsSetFlatLight;
-import static legend.game.Graphics.GsSetLightMatrix;
 import static legend.game.Graphics.centreScreenX_1f8003dc;
 import static legend.game.Graphics.centreScreenY_1f8003de;
 import static legend.game.Graphics.getProjectionPlaneDistance;
 import static legend.game.Graphics.inverseWorldToScreenMatrix;
-import static legend.game.Graphics.lightColourMatrix_800c3508;
-import static legend.game.Graphics.lightDirectionMatrix_800c34e8;
 import static legend.game.Graphics.projectionPlaneDistance_1f8003f8;
 import static legend.game.Graphics.tmdGp0Tpage_1f8003ec;
 import static legend.game.Graphics.worldToScreenMatrix_800c3548;
@@ -299,10 +296,6 @@ public final class SEffe {
     if((effectParams.flags_00 & 0x8) != 0) {
       //TODO pretty sure this isn't equivalent to MATRIX#normalize
       transforms.normal(seffeTransforms);
-      GsSetLightMatrix(seffeTransforms);
-    } else {
-      //LAB_800de458
-      GsSetLightMatrix(transforms);
     }
 
     //LAB_800de45c
@@ -325,9 +318,7 @@ public final class SEffe {
 
     RENDERER.queueModel(obj, seffeTransforms, QueuedModelBattleTmd.class)
       .depthOffset(effectParams.z_22 * 4)
-      .lightDirection(lightDirectionMatrix_800c34e8)
-      .lightColour(lightColourMatrix_800c3508)
-      .backgroundColour(GTE.backgroundColour)
+      .standardLighting()
       .ctmdFlags(0x20 | ((effectParams.flags_00 & 0x4000_0000) != 0 ? 0x12 : 0x0))
       .tmdTranslucency(tmdGp0Tpage_1f8003ec >>> 5 & 0b11)
       .battleColour(((Battle)currentEngineState_8004dd04)._800c6930.colour_00);
@@ -797,9 +788,8 @@ public final class SEffe {
 
     RENDERER
       .queueModel(shadow.modelParts_00[0].tmd_08.getObj(), lw, QueuedModelTmd.class)
-      .lightDirection(lightDirectionMatrix_800c34e8)
-      .lightColour(lightColourMatrix_800c3508)
-      .backgroundColour(GTE.backgroundColour);
+      .standardLighting()
+    ;
 
     shadow.modelParts_00[0].coord2_04.flg--;
   }

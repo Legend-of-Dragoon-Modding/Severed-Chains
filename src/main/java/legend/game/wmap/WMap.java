@@ -102,8 +102,6 @@ import static legend.game.Graphics.centreScreenY_1f8003de;
 import static legend.game.Graphics.clearBlue_800babc0;
 import static legend.game.Graphics.clearGreen_800bb104;
 import static legend.game.Graphics.clearRed_8007a3a8;
-import static legend.game.Graphics.lightColourMatrix_800c3508;
-import static legend.game.Graphics.lightDirectionMatrix_800c34e8;
 import static legend.game.Graphics.orderingTableSize_1f8003c8;
 import static legend.game.Graphics.resizeDisplay;
 import static legend.game.Graphics.setProjectionPlaneDistance;
@@ -562,9 +560,7 @@ public class WMap extends EngineState<WMap> {
         }
 
         RENDERER.queueModel(dobj2.tmd_08.getObj(), this.modelLw, QueuedModelTmd.class)
-          .lightDirection(lightDirectionMatrix_800c34e8)
-          .lightColour(lightColourMatrix_800c3508)
-          .backgroundColour(GTE.backgroundColour)
+          .standardLighting()
           .screenspaceOffset(0, screenOffsetY)
           .tmdTranslucency(tmdGp0Tpage_1f8003ec >>> 5 & 0b11);
       }
@@ -5682,7 +5678,7 @@ public class WMap extends EngineState<WMap> {
       .mul(this.toScreenTempMat)
     ;
 
-    out.set(this.toScreenTempVec.x / this.toScreenTempVec.w / 2 * (RENDERER.getNativeWidth() * RENDERER.getRenderAspectRatio() / RENDERER.getNativeAspectRatio()) + GTE.getScreenOffsetX(), (-this.toScreenTempVec.y / this.toScreenTempVec.w / 2) * RENDERER.getNativeHeight() + GTE.getScreenOffsetY());
+    out.set(this.toScreenTempVec.x / this.toScreenTempVec.w / 2 * (RENDERER.getNativeWidth() * RENDERER.getRenderAspectRatio() / RENDERER.getNativeAspectRatio()), (-this.toScreenTempVec.y / this.toScreenTempVec.w / 2) * RENDERER.getNativeHeight());
     return this.toScreenTempVec.z;
   }
 

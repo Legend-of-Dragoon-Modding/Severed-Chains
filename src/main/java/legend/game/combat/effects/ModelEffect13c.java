@@ -11,13 +11,9 @@ import legend.game.scripting.ScriptState;
 import legend.game.types.CContainer;
 import legend.game.types.Model124;
 
-import static legend.core.GameEngine.GTE;
 import static legend.core.GameEngine.RENDERER;
 import static legend.game.EngineStates.currentEngineState_8004dd04;
 import static legend.game.Graphics.GsGetLw;
-import static legend.game.Graphics.GsSetLightMatrix;
-import static legend.game.Graphics.lightColourMatrix_800c3508;
-import static legend.game.Graphics.lightDirectionMatrix_800c34e8;
 import static legend.game.Graphics.tmdGp0Tpage_1f8003ec;
 import static legend.game.Graphics.zMax_1f8003cc;
 import static legend.game.Graphics.zMin;
@@ -66,8 +62,6 @@ public class ModelEffect13c implements Effect<EffectManagerParams.AnimType> {
         }
 
         //LAB_800dd9d8
-        GsSetLightMatrix(lw);
-
         final int oldZMax = zMax_1f8003cc;
         final int oldZMin = zMin;
         zMax_1f8003cc = 0xffe;
@@ -76,9 +70,7 @@ public class ModelEffect13c implements Effect<EffectManagerParams.AnimType> {
         RENDERER.queueModel(part.tmd_08.getObj(), lw, QueuedModelBattleTmd.class)
           .depthOffset(model.zOffset_a0 * 4)
           .usePs1Depth(model.usePs1Depth)
-          .lightDirection(lightDirectionMatrix_800c34e8)
-          .lightColour(lightColourMatrix_800c3508)
-          .backgroundColour(GTE.backgroundColour)
+          .standardLighting()
           .ctmdFlags(0x20 | ((newAttribute & 0x4000_0000) != 0 ? 0x12 : 0x0))
           .tmdTranslucency(tmdGp0Tpage_1f8003ec >>> 5 & 0b11)
           .battleColour(((Battle)currentEngineState_8004dd04)._800c6930.colour_00);

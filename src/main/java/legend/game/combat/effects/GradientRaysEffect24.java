@@ -114,7 +114,7 @@ public class GradientRaysEffect24 implements Effect<EffectManagerParams.VoidType
 
   }
 
-  /** The rainbow rays at the end of Rose's dragoon transformation */
+  /** The rainbow rays at the end of Rose's dragoon transformation, Imago evolution */
   @Method(0x8010a860L)
   private void renderGradientRay(final EffectManagerData6c<EffectManagerParams.VoidType> manager, final GradientRaysEffectInstance04 gradientRay) {
     final GradientRaysEffect24 effect = (GradientRaysEffect24)manager.effect_44;
@@ -147,6 +147,7 @@ public class GradientRaysEffect24 implements Effect<EffectManagerParams.VoidType
 
     final float z;
     if((manager.params_10.flags_00 & 0x400_0000) == 0) {
+      // This path is used in Imago's evolution
       this.tempTransforms.rotationXYZ(manager.params_10.rot_10);
       this.instanceTransforms.compose(this.tempTransforms, this.finalTransforms);
 

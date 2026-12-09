@@ -76,8 +76,6 @@ import static legend.game.Graphics.GsGetLw;
 import static legend.game.Graphics.GsSetSmapRefView2L;
 import static legend.game.Graphics.centreScreenX_1f8003dc;
 import static legend.game.Graphics.centreScreenY_1f8003de;
-import static legend.game.Graphics.lightColourMatrix_800c3508;
-import static legend.game.Graphics.lightDirectionMatrix_800c34e8;
 import static legend.game.Graphics.orderingTableBits_1f8003c0;
 import static legend.game.Graphics.setProjectionPlaneDistance;
 import static legend.game.Graphics.tmdGp0Tpage_1f8003ec;
@@ -1476,9 +1474,7 @@ public class RetailSubmap extends Submap {
         .screenspaceOffset(centreScreenX_1f8003dc + GTE.getScreenOffsetX() - 184, centreScreenY_1f8003de + GTE.getScreenOffsetY() - 120)
         .depthOffset(model.zOffset_a0 * 4)
         .usePs1Depth(model.usePs1Depth)
-        .lightDirection(lightDirectionMatrix_800c34e8)
-        .lightColour(lightColourMatrix_800c3508)
-        .backgroundColour(GTE.backgroundColour)
+        .standardLighting()
         .tmdTranslucency(tmdGp0Tpage_1f8003ec >>> 5 & 0b11);
     }
     //LAB_800eef0c
