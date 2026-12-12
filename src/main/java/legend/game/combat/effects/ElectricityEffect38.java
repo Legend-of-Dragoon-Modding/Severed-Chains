@@ -1,16 +1,16 @@
 package legend.game.combat.effects;
 
 import legend.core.MathHelper;
-import legend.core.renderer.BufferUsage;
-import legend.core.renderer.QueuedModelStandard;
 import legend.core.gte.MV;
 import legend.core.memory.Method;
 import legend.core.memory.types.TriConsumer;
+import legend.core.renderer.BufferUsage;
 import legend.core.renderer.Obj;
 import legend.core.renderer.PolyBuilder;
+import legend.core.renderer.QueuedModelStandard;
+import legend.core.renderer.Translucency;
 import legend.core.renderer.VertexOrder;
 import legend.game.scripting.ScriptState;
-import legend.core.renderer.Translucency;
 import org.joml.Math;
 import org.joml.Vector2f;
 import org.joml.Vector3f;
@@ -18,8 +18,9 @@ import org.joml.Vector3f;
 import java.util.Arrays;
 import java.util.function.Consumer;
 
-import static legend.core.GameEngine.GPU;
 import static legend.core.GameEngine.RENDERER;
+import static legend.game.Graphics.centreScreenX_1f8003dc;
+import static legend.game.Graphics.centreScreenY_1f8003de;
 import static legend.game.Scus94491BpeSegment.rcos;
 import static legend.game.Scus94491BpeSegment.rsin;
 import static legend.game.combat.Battle.seed_800fa754;
@@ -433,7 +434,7 @@ public class ElectricityEffect38 implements Effect<EffectManagerParams.Electrici
       final Obj obj = builder.build();
       obj.delete();
 
-      this.transforms.transfer.set(GPU.getOffsetX(), GPU.getOffsetY(), 0.0f);
+      this.transforms.transfer.set(centreScreenX_1f8003dc, centreScreenY_1f8003de, 0.0f);
       RENDERER.queueOrthoModel(obj, this.transforms, QueuedModelStandard.class);
     }
   }
@@ -630,7 +631,7 @@ public class ElectricityEffect38 implements Effect<EffectManagerParams.Electrici
         final Obj obj = builder.build();
         obj.delete();
 
-        this.transforms.transfer.set(GPU.getOffsetX(), GPU.getOffsetY(), 0.0f);
+        this.transforms.transfer.set(centreScreenX_1f8003dc, centreScreenY_1f8003de, 0.0f);
         RENDERER.queueOrthoModel(obj, this.transforms, QueuedModelStandard.class);
       }
     }

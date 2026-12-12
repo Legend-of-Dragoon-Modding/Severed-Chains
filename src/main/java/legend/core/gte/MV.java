@@ -48,6 +48,7 @@ public class MV extends Matrix3f {
 
   /** Rotate with parallel translation */
   public MV compose(final MV other, final MV out) {
+    // These values have to be copied because other and out can be the same MV
     final float vx = other.transfer.x;
     final float vy = other.transfer.y;
     final float vz = other.transfer.z;

@@ -1,19 +1,20 @@
 package legend.game.combat.particles;
 
-import legend.core.renderer.QueuedModelStandard;
 import legend.core.gte.MV;
+import legend.core.renderer.QueuedModelStandard;
+import legend.core.renderer.Translucency;
 import legend.game.combat.effects.EffectManagerData6c;
 import legend.game.combat.effects.EffectManagerParams;
 import legend.game.combat.types.BattleObject;
 import legend.game.scripting.ScriptState;
-import legend.core.renderer.Translucency;
 import org.joml.Vector2f;
 import org.joml.Vector3f;
 
 import javax.annotation.Nullable;
 
-import static legend.core.GameEngine.GPU;
 import static legend.core.GameEngine.RENDERER;
+import static legend.game.Graphics.centreScreenX_1f8003dc;
+import static legend.game.Graphics.centreScreenY_1f8003de;
 import static legend.game.combat.SEffe.FUN_800cfc20;
 
 public class PixelParticle extends ParticleEffectData98 {
@@ -58,7 +59,7 @@ public class PixelParticle extends ParticleEffectData98 {
           }
 
           //LAB_800fdf44
-          this.mv.transfer.set(ref.x + GPU.getOffsetX(), ref.y + GPU.getOffsetY(), (z + manager.params_10.z_22) * 4.0f);
+          this.mv.transfer.set(ref.x + centreScreenX_1f8003dc, ref.y + centreScreenY_1f8003de, (z + manager.params_10.z_22) * 4.0f);
           RENDERER.queueOrthoModel(RENDERER.opaqueQuad, this.mv, QueuedModelStandard.class)
             .translucency(Translucency.B_PLUS_F)
             .colour(colour);

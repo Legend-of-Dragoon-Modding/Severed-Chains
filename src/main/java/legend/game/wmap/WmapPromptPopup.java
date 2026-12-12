@@ -1,22 +1,23 @@
 package legend.game.wmap;
 
-import legend.core.renderer.QueuedModelStandard;
 import legend.core.gpu.Bpp;
 import legend.core.gpu.Rect4i;
 import legend.core.gte.MV;
 import legend.core.memory.Method;
 import legend.core.renderer.MeshObj;
 import legend.core.renderer.QuadBuilder;
+import legend.core.renderer.QueuedModelStandard;
 import org.joml.Vector3f;
 
 import java.util.ArrayList;
 import java.util.List;
 
-import static legend.core.GameEngine.GPU;
 import static legend.core.GameEngine.RENDERER;
+import static legend.game.Graphics.centreScreenX_1f8003dc;
+import static legend.game.Graphics.centreScreenY_1f8003de;
+import static legend.game.SItem.UI_WHITE_SHADOWED;
 import static legend.game.Text.renderText;
 import static legend.game.Text.textZ_800bdf00;
-import static legend.game.SItem.UI_WHITE_SHADOWED;
 
 public class WmapPromptPopup {
   public enum ObjFields {
@@ -242,8 +243,8 @@ public class WmapPromptPopup {
       highlight.currentBrightness_34 = 1.0f;
     }
 
-    final float x = highlight.x_38 + GPU.getOffsetX();
-    final float y = highlight.y_3a + GPU.getOffsetY();
+    final float x = highlight.x_38 + centreScreenX_1f8003dc;
+    final float y = highlight.y_3a + centreScreenY_1f8003de;
 
     //LAB_800ce538
     //LAB_800ce5a0

@@ -27,10 +27,11 @@ import org.joml.Vector3f;
 import java.util.Arrays;
 
 import static legend.core.GameEngine.CONFIG;
-import static legend.core.GameEngine.GPU;
 import static legend.core.GameEngine.PLATFORM;
 import static legend.core.GameEngine.RENDERER;
 import static legend.core.GameEngine.SCRIPTS;
+import static legend.game.Graphics.centreScreenX_1f8003dc;
+import static legend.game.Graphics.centreScreenY_1f8003de;
 import static legend.game.Scus94491BpeSegment.battlePreloadedEntities_1f8003f4;
 import static legend.game.Text.renderText;
 import static legend.game.combat.SEffe.additionHitCompletionState_8011a014;
@@ -193,7 +194,7 @@ public class AdditionOverlaysEffect44 implements Effect<EffectManagerParams.Void
   /** Runs callbacks to render correct button icon effects during addition */
   @Method(0x80106050L)
   private void renderAdditionButton(final int frames, final boolean isCounter) {
-    renderText(InputCodepoints.getActionName(isCounter ? INPUT_ACTION_BTTL_COUNTER.get() : INPUT_ACTION_BTTL_ATTACK.get()), GPU.getOffsetX() + 124.5f, GPU.getOffsetY() + 56.0f, UI_WHITE_SHADOWED);
+    renderText(InputCodepoints.getActionName(isCounter ? INPUT_ACTION_BTTL_COUNTER.get() : INPUT_ACTION_BTTL_ATTACK.get()), centreScreenX_1f8003dc + 124.5f, centreScreenY_1f8003de + 56.0f, UI_WHITE_SHADOWED);
 
     if(Math.abs(frames) >= 2) {  // Button up position
       // Arrow
@@ -296,7 +297,7 @@ public class AdditionOverlaysEffect44 implements Effect<EffectManagerParams.Void
         final float squareSize = targetBorderArray[16].size_08 - targetBorderNum * 8 * scale;
 
         effect.transforms.scaling(squareSize, squareSize, 1.0f);
-        effect.transforms.transfer.set(GPU.getOffsetX(), GPU.getOffsetY() + 30.0f, 120.0f);
+        effect.transforms.transfer.set(centreScreenX_1f8003dc, centreScreenY_1f8003de + 30.0f, 120.0f);
         final QueuedModelStandard model = RENDERER.queueOrthoModel(RENDERER.centredQuadBPlusF, effect.transforms, QueuedModelStandard.class);
 
         if(completionState == 1) {  // Success
@@ -325,7 +326,7 @@ public class AdditionOverlaysEffect44 implements Effect<EffectManagerParams.Void
     final float y0 = sin0 * offset / 2.0f;
     final int colour = hitOverlay.shadowColour_08 * 4;
 
-    this.transforms.transfer.set(x0 + GPU.getOffsetX(), y0 + GPU.getOffsetY() + 30.0f, 124.0f);
+    this.transforms.transfer.set(x0 + centreScreenX_1f8003dc, y0 + centreScreenY_1f8003de + 30.0f, 124.0f);
     this.transforms
       .scaling(10.0f, borderSize, 1.0f)
       .rotateLocalZ(angle);
@@ -353,7 +354,7 @@ public class AdditionOverlaysEffect44 implements Effect<EffectManagerParams.Void
 
         // There can be multiple reticles drawn to the screen at once. We want the current hit to be drawn on top
         // of the next hit, so push the reticles away from the camera by a small margin based on hitNum
-        this.transforms.transfer.set(GPU.getOffsetX(), GPU.getOffsetY() + 30.0f, 120.0f + hitNum * 0.1f);
+        this.transforms.transfer.set(centreScreenX_1f8003dc, centreScreenY_1f8003de + 30.0f, 120.0f + hitNum * 0.1f);
 
         final QueuedModelStandard model;
 

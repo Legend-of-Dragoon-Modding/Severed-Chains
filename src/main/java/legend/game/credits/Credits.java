@@ -34,6 +34,8 @@ import static legend.game.DrgnFiles.loadDrgnDir;
 import static legend.game.EngineStates.engineStateOnceLoaded_8004dd24;
 import static legend.game.EngineStates.postCreditsEngineState;
 import static legend.game.FullScreenEffects.startFadeEffect;
+import static legend.game.Graphics.centreScreenX_1f8003dc;
+import static legend.game.Graphics.centreScreenY_1f8003de;
 import static legend.game.Graphics.orderingTableSize_1f8003c8;
 import static legend.game.Graphics.resizeDisplay;
 import static legend.game.Graphics.vsyncMode_8007a3b8;
@@ -619,7 +621,7 @@ public class Credits extends EngineState<Credits> {
 
   @Method(0x800eaf24L)
   private void renderCreditsGradient() {
-    this.transforms.transfer.set(GPU.getOffsetX(), GPU.getOffsetY(), 40.0f);
+    this.transforms.transfer.set(centreScreenX_1f8003dc, centreScreenY_1f8003de, 40.0f);
     RENDERER.queueOrthoModel(this.gradient, this.transforms, QueuedModelStandard.class);
     this.transforms.rotate(MathHelper.PI, 0, 0, 0);
     RENDERER.queueOrthoModel(this.gradient, this.transforms, QueuedModelStandard.class);
@@ -686,7 +688,7 @@ public class Credits extends EngineState<Credits> {
   @Method(0x800ed3b0L)
   private void renderQuad(final CreditData1c credit, final float x, final float y) {
     this.transforms.identity();
-    this.transforms.transfer.set(GPU.getOffsetX() + x, GPU.getOffsetY() +  y, (orderingTableSize_1f8003c8 - 3) * 4.0f);
+    this.transforms.transfer.set(centreScreenX_1f8003dc + x, centreScreenY_1f8003de +  y, (orderingTableSize_1f8003c8 - 3) * 4.0f);
     RENDERER.queueOrthoModel(this.credits, this.transforms, QueuedModelStandard.class)
       .vertices(credit.index * 4, 4)
       .colour(credit.colour_00);

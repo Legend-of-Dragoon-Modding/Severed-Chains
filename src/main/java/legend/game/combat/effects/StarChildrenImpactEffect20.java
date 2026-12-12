@@ -1,31 +1,23 @@
 package legend.game.combat.effects;
 
 import legend.core.MathHelper;
-import legend.core.renderer.QueuedModelBattleTmd;
 import legend.core.gte.MV;
-import legend.core.gte.ModelPart10;
 import legend.core.memory.Method;
 import legend.core.renderer.Obj;
+import legend.core.renderer.QueuedModelBattleTmd;
 import legend.game.scripting.ScriptState;
-import legend.game.tmd.Renderer;
 import legend.game.tmd.TmdObjLoader;
 import org.joml.Math;
 import org.joml.Vector3f;
 
 import java.util.Arrays;
 
-import static legend.core.GameEngine.GTE;
 import static legend.core.GameEngine.RENDERER;
-import static legend.game.Graphics.GsSetLightMatrix;
 import static legend.game.Graphics.tmdGp0Tpage_1f8003ec;
-import static legend.game.Graphics.worldToScreenMatrix_800c3548;
 import static legend.game.Graphics.zMax_1f8003cc;
 import static legend.game.Graphics.zMin;
-import static legend.game.Graphics.zOffset_1f8003e8;
-import static legend.game.Graphics.zShift_1f8003c4;
 import static legend.game.combat.SEffe.FUN_800e61e4;
 import static legend.game.combat.SEffe.FUN_800e62a8;
-import static legend.game.combat.SEffe.calculateEffectTransforms;
 
 public class StarChildrenImpactEffect20 implements Effect<EffectManagerParams.VoidType> {
   // public int count_00;
@@ -33,9 +25,7 @@ public class StarChildrenImpactEffect20 implements Effect<EffectManagerParams.Vo
   public final StarChildrenImpactEffectInstancea8[] impactArray_08;
 
   private final MV modelTransforms = new MV();
-  private final MV w2sModelTransforms = new MV();
   private final Vector3f scale = new Vector3f();
-  private final MV lightingTransforms = new MV();
 
   private Obj shockwaveObj;
   private Obj explosionObj;
@@ -122,14 +112,11 @@ public class StarChildrenImpactEffect20 implements Effect<EffectManagerParams.Vo
     final EffectManagerData6c<EffectManagerParams.VoidType> manager = state.innerStruct_00;
 
     if(manager.params_10.flags_00 >= 0) {
-      final ModelPart10 dobj = new ModelPart10();
-
       //LAB_8010f3a4
       for(int i = 0; i < this.impactArray_08.length; i++) {
         final StarChildrenImpactEffectInstancea8 impact = this.impactArray_08[i];
 
         if(impact.renderImpact_00) {
-          calculateEffectTransforms(this.lightingTransforms, manager);
           final int stageNum = impact.animationFrame_a2 >= 10 ? 1 : 0;
           final float scaleX = impact.scale_6c[stageNum].x * manager.params_10.scale_16.x;
           final float scaleY = impact.scale_6c[stageNum].y * manager.params_10.scale_16.y;
@@ -143,54 +130,50 @@ public class StarChildrenImpactEffect20 implements Effect<EffectManagerParams.Vo
           }
 
           //LAB_8010f50c
-          GsSetLightMatrix(this.lightingTransforms);
           this.modelTransforms.rotationXYZ(impact.rotation_2c[stageNum]);
           this.modelTransforms.transfer.set(impact.translation_0c[stageNum]).add(manager.params_10.trans_04);
           this.scale.set(scaleX, scaleY, scaleZ);
           this.modelTransforms.scale(this.scale);
-          dobj.attribute_00 = manager.params_10.flags_00;
-          this.modelTransforms.compose(worldToScreenMatrix_800c3548, this.w2sModelTransforms);
-          GTE.setTransforms(this.w2sModelTransforms);
-          zOffset_1f8003e8 = 0;
+
           tmdGp0Tpage_1f8003ec = manager.params_10.flags_00 >>> 23 & 0x60;
 
-          final int oldZShift = zShift_1f8003c4;
           final int oldZMax = zMax_1f8003cc;
           final int oldZMin = zMin;
-          zShift_1f8003c4 = 2;
           zMax_1f8003cc = 0xffe;
           zMin = 0xb;
 
           if(impact.renderShockwave_01) {
-            dobj.tmd_08 = impact.shockwaveObjTable_98;
-            Renderer.renderDobj2(dobj, false, 0x20);
-
             if(this.shockwaveObj == null) {
-              this.shockwaveObj = TmdObjLoader.fromObjTable("Star Children shockwave" + i + ')', dobj.tmd_08);
+              this.shockwaveObj = TmdObjLoader.fromObjTable("Star Children shockwave" + i + ')', impact.shockwaveObjTable_98);
             }
-            RENDERER.queueModel(this.shockwaveObj, this.modelTransforms, QueuedModelBattleTmd.class);
+
+            RENDERER.queueModel(this.shockwaveObj, this.modelTransforms, QueuedModelBattleTmd.class)
+              .ctmdFlags(0x20 | ((manager.params_10.flags_00 & 0x4000_0000) != 0 ? 0x12 : 0x0))
+              .tmdTranslucency(tmdGp0Tpage_1f8003ec >>> 5 & 0b11)
+            ;
           }
 
           //LAB_8010f5d0
           if(impact.animationFrame_a2 < 9) {
-            dobj.tmd_08 = impact.explosionObjTable_94;
-            Renderer.renderDobj2(dobj, false, 0x20);
-
             if(this.explosionObj == null) {
-              this.explosionObj = TmdObjLoader.fromObjTable("Star Children explosion" + i + ')', dobj.tmd_08);
+              this.explosionObj = TmdObjLoader.fromObjTable("Star Children explosion" + i + ')', impact.explosionObjTable_94);
             }
-            RENDERER.queueModel(this.explosionObj, this.modelTransforms, QueuedModelBattleTmd.class);
-          } else if(impact.animationFrame_a2 >= 11) {
-            dobj.tmd_08 = impact.plumeObjTable_9c;
-            Renderer.renderDobj2(dobj, false, 0x20);
 
+            RENDERER.queueModel(this.explosionObj, this.modelTransforms, QueuedModelBattleTmd.class)
+              .ctmdFlags(0x20 | ((manager.params_10.flags_00 & 0x4000_0000) != 0 ? 0x12 : 0x0))
+              .tmdTranslucency(tmdGp0Tpage_1f8003ec >>> 5 & 0b11)
+            ;
+          } else if(impact.animationFrame_a2 >= 11) {
             if(this.plumeObj == null) {
-              this.plumeObj = TmdObjLoader.fromObjTable("Star Children plume" + i + ')', dobj.tmd_08);
+              this.plumeObj = TmdObjLoader.fromObjTable("Star Children plume" + i + ')', impact.plumeObjTable_9c);
             }
-            RENDERER.queueModel(this.plumeObj, this.modelTransforms, QueuedModelBattleTmd.class);
+
+            RENDERER.queueModel(this.plumeObj, this.modelTransforms, QueuedModelBattleTmd.class)
+              .ctmdFlags(0x20 | ((manager.params_10.flags_00 & 0x4000_0000) != 0 ? 0x12 : 0x0))
+              .tmdTranslucency(tmdGp0Tpage_1f8003ec >>> 5 & 0b11)
+            ;
           }
 
-          zShift_1f8003c4 = oldZShift;
           zMax_1f8003cc = oldZMax;
           zMin = oldZMin;
 

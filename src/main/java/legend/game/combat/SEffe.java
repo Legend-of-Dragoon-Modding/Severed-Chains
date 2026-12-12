@@ -2,21 +2,21 @@ package legend.game.combat;
 
 import legend.core.DebugHelper;
 import legend.core.MathHelper;
-import legend.core.renderer.BufferUsage;
-import legend.core.renderer.QueuedModelBattleTmd;
-import legend.core.renderer.QueuedModelStandard;
-import legend.core.renderer.QueuedModelTmd;
-import legend.core.renderer.RenderEngine;
+import legend.core.Transformations;
 import legend.core.gpu.Rect4i;
 import legend.core.gte.GsCOORDINATE2;
 import legend.core.gte.MV;
-import legend.core.gte.ModelPart10;
 import legend.core.gte.Transforms;
 import legend.core.memory.Method;
 import legend.core.platform.input.InputCodepoints;
+import legend.core.renderer.BufferUsage;
 import legend.core.renderer.Obj;
 import legend.core.renderer.PolyBuilder;
 import legend.core.renderer.QuadBuilder;
+import legend.core.renderer.QueuedModelBattleTmd;
+import legend.core.renderer.QueuedModelStandard;
+import legend.core.renderer.QueuedModelTmd;
+import legend.core.renderer.Translucency;
 import legend.core.renderer.VertexOrder;
 import legend.game.combat.bent.BattleEntity27c;
 import legend.game.combat.deff.Anim;
@@ -82,14 +82,12 @@ import legend.game.scripting.ScriptDescription;
 import legend.game.scripting.ScriptFile;
 import legend.game.scripting.ScriptParam;
 import legend.game.scripting.ScriptState;
-import legend.game.tmd.Renderer;
 import legend.game.tmd.Tmd;
 import legend.game.tmd.TmdObjLoader;
 import legend.game.tmd.TmdObjTable1c;
 import legend.game.tmd.TmdWithId;
 import legend.game.types.GsF_LIGHT;
 import legend.game.types.Model124;
-import legend.core.renderer.Translucency;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.Marker;
@@ -115,17 +113,15 @@ import static legend.game.Graphics.GetClut;
 import static legend.game.Graphics.GsGetLw;
 import static legend.game.Graphics.GsInitCoordinate2;
 import static legend.game.Graphics.GsSetFlatLight;
-import static legend.game.Graphics.GsSetLightMatrix;
+import static legend.game.Graphics.centreScreenX_1f8003dc;
+import static legend.game.Graphics.centreScreenY_1f8003de;
 import static legend.game.Graphics.getProjectionPlaneDistance;
 import static legend.game.Graphics.inverseWorldToScreenMatrix;
-import static legend.game.Graphics.lightColourMatrix_800c3508;
-import static legend.game.Graphics.lightDirectionMatrix_800c34e8;
 import static legend.game.Graphics.projectionPlaneDistance_1f8003f8;
 import static legend.game.Graphics.tmdGp0Tpage_1f8003ec;
 import static legend.game.Graphics.worldToScreenMatrix_800c3548;
 import static legend.game.Graphics.zMax_1f8003cc;
 import static legend.game.Graphics.zMin;
-import static legend.game.Graphics.zShift_1f8003c4;
 import static legend.game.Models.applyModelRotationAndScale;
 import static legend.game.SItem.UI_WHITE_SHADOWED;
 import static legend.game.Scus94491BpeSegment.battlePreloadedEntities_1f8003f4;
@@ -257,27 +253,14 @@ public final class SEffe {
     out.add(transforms.transfer);
   }
 
+  private static final MV transforms_800cf7d4 = new MV();
+
   /** @return Z */
   @Method(0x800cf7d4L)
-  public static float FUN_800cf7d4(final Vector3f rotation, final Vector3f translation1, final Vector3f translation2, final Vector2f out) {
-    final Vector3f sp0x10 = new Vector3f(translation1);
-    sp0x10.mul(worldToScreenMatrix_800c3548);
-
-    GTE.setTransforms(worldToScreenMatrix_800c3548);
-
-    final MV oldTransforms = new MV();
-    GTE.getTransforms(oldTransforms);
-
-    final MV sp0x58 = new MV();
-    sp0x58.rotationXYZ(rotation);
-    oldTransforms.mul(sp0x58);
-    oldTransforms.transfer.add(sp0x10);
-
-    GTE.setTransforms(oldTransforms);
-    GTE.perspectiveTransform(translation2);
-
-    out.set(GTE.getScreenX(2), GTE.getScreenY(2));
-    return GTE.getScreenZ(3);
+  public static float FUN_800cf7d4(final Vector3f rotation, final Vector3f translation, final Vector3f vertex, final Vector2f out) {
+    transforms_800cf7d4.rotationXYZ(rotation);
+    transforms_800cf7d4.transfer.set(translation);
+    return Transformations.toScreenspace(vertex, transforms_800cf7d4, out);
   }
 
   /** @return Z */
@@ -309,60 +292,39 @@ public final class SEffe {
 
   /** used renderCtmd */
   @Method(0x800de3f4L)
-  public static void renderTmdSpriteEffect(final TmdObjTable1c objTable, final Obj obj, final EffectManagerParams<?> effectParams, final MV transforms) {
+  public static void renderTmdSpriteEffect(final Obj obj, final EffectManagerParams<?> effectParams, final MV transforms) {
     if((effectParams.flags_00 & 0x8) != 0) {
       //TODO pretty sure this isn't equivalent to MATRIX#normalize
       transforms.normal(seffeTransforms);
-      GsSetLightMatrix(seffeTransforms);
-    } else {
-      //LAB_800de458
-      GsSetLightMatrix(transforms);
     }
 
     //LAB_800de45c
-    if(RenderEngine.legacyMode != 0) {
-      transforms.compose(worldToScreenMatrix_800c3548, seffeTransforms);
-    } else {
-      seffeTransforms.set(transforms);
-    }
+    seffeTransforms.set(transforms);
 
     if((effectParams.flags_00 & 0x400_0000) == 0) {
       seffeTransforms.rotationXYZ(effectParams.rot_10);
       seffeTransforms.scale(effectParams.scale_16);
 
       // Transform override is already in screenspace, so we need to un-transform it
-      if(RenderEngine.legacyMode == 0) {
-        seffeTransforms.mulLocal(inverseWorldToScreenMatrix.get3x3(new Matrix3f()));
-      }
+      seffeTransforms.mulLocal(inverseWorldToScreenMatrix.get3x3(new Matrix3f()));
     }
 
     //LAB_800de4a8
     //LAB_800de50c
-    GTE.setTransforms(seffeTransforms);
-
-    final ModelPart10 dobj2 = new ModelPart10();
-    dobj2.attribute_00 = effectParams.flags_00;
-    dobj2.tmd_08 = objTable;
-
-    final int oldZShift = zShift_1f8003c4;
     final int oldZMax = zMax_1f8003cc;
     final int oldZMin = zMin;
-    zShift_1f8003c4 = 2;
     zMax_1f8003cc = 0xffe;
     zMin = 0xb;
-    Renderer.renderDobj2(dobj2, false, 0x20);
-    zShift_1f8003c4 = oldZShift;
-    zMax_1f8003cc = oldZMax;
-    zMin = oldZMin;
 
     RENDERER.queueModel(obj, seffeTransforms, QueuedModelBattleTmd.class)
       .depthOffset(effectParams.z_22 * 4)
-      .lightDirection(lightDirectionMatrix_800c34e8)
-      .lightColour(lightColourMatrix_800c3508)
-      .backgroundColour(GTE.backgroundColour)
-      .ctmdFlags(0x20 | ((dobj2.attribute_00 & 0x4000_0000) != 0 ? 0x12 : 0x0))
+      .standardLighting()
+      .ctmdFlags(0x20 | ((effectParams.flags_00 & 0x4000_0000) != 0 ? 0x12 : 0x0))
       .tmdTranslucency(tmdGp0Tpage_1f8003ec >>> 5 & 0b11)
       .battleColour(((Battle)currentEngineState_8004dd04)._800c6930.colour_00);
+
+    zMax_1f8003cc = oldZMax;
+    zMin = oldZMin;
 
     //LAB_800de528
   }
@@ -487,7 +449,7 @@ public final class SEffe {
       obj.delete(); // Mark for deletion after this frame
 
       RENDERER.queueModel(obj, transformMatrix, QueuedModelStandard.class)
-        .screenspaceOffset(GPU.getOffsetX(), GPU.getOffsetY())
+        .screenspaceOffset(centreScreenX_1f8003dc, centreScreenY_1f8003de)
         .depthOffset(depthOffset * 4);
     }
     //LAB_800e7930
@@ -826,9 +788,8 @@ public final class SEffe {
 
     RENDERER
       .queueModel(shadow.modelParts_00[0].tmd_08.getObj(), lw, QueuedModelTmd.class)
-      .lightDirection(lightDirectionMatrix_800c34e8)
-      .lightColour(lightColourMatrix_800c3508)
-      .backgroundColour(GTE.backgroundColour);
+      .standardLighting()
+    ;
 
     shadow.modelParts_00[0].coord2_04.flg--;
   }
@@ -1084,7 +1045,7 @@ public final class SEffe {
     final Obj obj = builder.build();
     obj.delete();
 
-    data.transforms.transfer.set(GPU.getOffsetX(), GPU.getOffsetY(), 0.0f);
+    data.transforms.transfer.set(centreScreenX_1f8003dc, centreScreenY_1f8003de, 0.0f);
     RENDERER.queueOrthoModel(obj, data.transforms, QueuedModelStandard.class);
 
     //LAB_801059c8
@@ -1276,7 +1237,7 @@ public final class SEffe {
 
     //LAB_80107b10
     // Button
-    renderText(InputCodepoints.getActionName(INPUT_ACTION_BTTL_ATTACK.get()), GPU.getOffsetX() + 87.85f, GPU.getOffsetY() + 8, UI_WHITE_SHADOWED);
+    renderText(InputCodepoints.getActionName(INPUT_ACTION_BTTL_ATTACK.get()), centreScreenX_1f8003dc + 87.85f, centreScreenY_1f8003de + 8, UI_WHITE_SHADOWED);
 
     // Button press red glow
     if(daddy.buttonPressGlowBrightnessFactor_11 != 0) {

@@ -18,8 +18,9 @@ import org.joml.Math;
 import java.util.function.Consumer;
 
 import static legend.core.GameEngine.CONFIG;
-import static legend.core.GameEngine.GPU;
 import static legend.core.GameEngine.RENDERER;
+import static legend.game.Graphics.centreScreenX_1f8003dc;
+import static legend.game.Graphics.centreScreenY_1f8003de;
 import static legend.game.Graphics.displayHeight_1f8003e4;
 import static legend.game.Graphics.displayWidth_1f8003e0;
 
@@ -100,7 +101,7 @@ public class ScreenDistortionEffectData08 implements Effect<EffectManagerParams.
           final int x = (int)(MathHelper.sin(angle2) * multiplierX);
           final int y = (int)(row * whichHalf + rowOffset);
 
-          this.addLineToEffect(builder, GPU.getOffsetX() - 160.0f - x, GPU.getOffsetY() + y, 1.0f - v * inverseScreenHeight, manager.params_10.colour_1c.x / 128.0f, manager.params_10.colour_1c.y / 128.0f, manager.params_10.colour_1c.z / 128.0f);
+          this.addLineToEffect(builder, centreScreenX_1f8003dc - 160.0f - x, centreScreenY_1f8003de + y, 1.0f - v * inverseScreenHeight, manager.params_10.colour_1c.x / 128.0f, manager.params_10.colour_1c.y / 128.0f, manager.params_10.colour_1c.z / 128.0f);
 
           angle2 += whichHalf * 0.05f;
         }

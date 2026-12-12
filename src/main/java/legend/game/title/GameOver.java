@@ -24,6 +24,8 @@ import static legend.game.DrgnFiles.loadDrgnFile;
 import static legend.game.EngineStates.engineStateOnceLoaded_8004dd24;
 import static legend.game.FullScreenEffects.fullScreenEffect_800bb140;
 import static legend.game.FullScreenEffects.startFadeEffect;
+import static legend.game.Graphics.centreScreenX_1f8003dc;
+import static legend.game.Graphics.centreScreenY_1f8003de;
 import static legend.game.Graphics.resizeDisplay;
 import static legend.game.Graphics.vsyncMode_8007a3b8;
 import static legend.game.Menus.deallocateRenderables;
@@ -78,7 +80,7 @@ public class GameOver extends EngineState<GameOver> {
         .build();
     }
 
-    this.transforms.transfer.set(GPU.getOffsetX() - 320.0f, GPU.getOffsetY() - 120.0f, 144.0f);
+    this.transforms.transfer.set(centreScreenX_1f8003dc - 320.0f, centreScreenY_1f8003de - 120.0f, 144.0f);
     RENDERER.queueOrthoModel(this.background, this.transforms, QueuedModelStandard.class);
   }
 
