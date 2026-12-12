@@ -907,11 +907,6 @@ public class SMap extends EngineState<SMap> {
     return functions;
   }
 
-  @Override
-  public RenderMode getRenderMode() {
-    return RenderMode.LEGACY;
-  }
-
   @ScriptDescription("Adds a textbox to a submap object")
   @ScriptParam(direction = ScriptParam.Direction.IN, type = ScriptParam.Type.INT, name = "index", description = "The textbox index")
   @ScriptParam(direction = ScriptParam.Direction.IN, type = ScriptParam.Type.INT, name = "submapObjectIndex", description = "The submap object, but may also have the flag 0x1000 set (unknown meaning)")
@@ -1477,10 +1472,8 @@ public class SMap extends EngineState<SMap> {
   }
 
   public void setIndicator3d(final int index, final int type, final GsCOORDINATE2 coord2, final float screenspaceOffsetX, final float screenspaceOffsetY) {
-    final MV lw = new MV();
     final Vector2f screenspace = new Vector2f();
-    GsGetLw(coord2, lw);
-    Transformations.toScreenspace(new Vector3f(), lw, screenspace);
+    Transformations.toScreenspace(new Vector3f(), coord2, screenspace);
     this.setIndicator(index, type, screenspace.x + screenspaceOffsetX, screenspace.y + screenspaceOffsetY);
   }
 

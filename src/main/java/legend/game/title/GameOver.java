@@ -60,11 +60,6 @@ public class GameOver extends EngineState<GameOver> {
     return false;
   }
 
-  @Override
-  public RenderMode getRenderMode() {
-    return RenderMode.LEGACY;
-  }
-
   @Method(0x800c7558L)
   private void gameOverLoaded(final FileData data) {
     final McqHeader mcq = new McqHeader(data);

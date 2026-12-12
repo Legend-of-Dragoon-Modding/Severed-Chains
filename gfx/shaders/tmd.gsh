@@ -47,7 +47,7 @@ layout(std140) uniform projectionInfo {
   /** PS1 projection plane distance (H) */
   float zfar;
   float zdiffInv;
-  /** 0: ortho, 1: PS1 perspective, 2: modern perspective */
+  /** 0: ortho, 2: modern perspective */
   float projectionMode;
 };
 

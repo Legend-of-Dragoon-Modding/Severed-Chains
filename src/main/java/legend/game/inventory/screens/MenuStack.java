@@ -2,7 +2,7 @@ package legend.game.inventory.screens;
 
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
-import legend.core.renderer.SubmapWidescreenMode;
+import legend.core.renderer.WidescreenMode;
 import legend.core.platform.Window;
 import legend.core.platform.WindowEvents;
 import legend.core.platform.input.InputAction;
@@ -190,7 +190,7 @@ public class MenuStack {
   private Point2D getClickPos(final Window window, final double x, final double y) {
     final double clickX;
     final double clickY;
-    if(CONFIG.getConfig(CoreMod.LEGACY_WIDESCREEN_MODE_CONFIG.get()) == SubmapWidescreenMode.STRETCHED) {
+    if(CONFIG.getConfig(CoreMod.WIDESCREEN_MODE_CONFIG.get()) == WidescreenMode.STRETCHED) {
       clickX = x / window.getWidth() * RENDERER.getNativeWidth();
       clickY = y / window.getHeight() * RENDERER.getNativeHeight();
     } else {
