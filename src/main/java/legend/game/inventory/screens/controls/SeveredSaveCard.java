@@ -36,8 +36,9 @@ public class SeveredSaveCard extends BlankSaveCard {
   private int scroll;
   private int selectedCharacter;
 
-  private final Texture texture;
-  private final Obj obj;
+  private final ByteBuffer buffer;
+  private Texture texture;
+  private Obj obj;
 
   private final IntList charVertices = new IntArrayList();
   private final MV transforms = new MV();
@@ -45,31 +46,10 @@ public class SeveredSaveCard extends BlankSaveCard {
   public SeveredSaveCard(final SeveredSavedGame savedGame) {
     this.savedGame = savedGame;
 
-    final ByteBuffer buffer = BufferUtils.createByteBuffer(savedGame.atlas.size());
-    savedGame.atlas.read(0, buffer, 0, savedGame.atlas.size());
-    this.texture = Texture.png("Save card " + savedGame.saveName + " (" + savedGame.fileName + ')', buffer);
+    this.buffer = BufferUtils.createByteBuffer(savedGame.atlas.size());
+    savedGame.atlas.read(0, this.buffer, 0, savedGame.atlas.size());
 
     this.charIndices.addAll(savedGame.activeParty);
-
-    final QuadBuilder builder = new QuadBuilder("Save card " + savedGame.saveName);
-
-    for(int i = 0; i < savedGame.characters.size(); i++) {
-      if(!this.charIndices.contains(i) && savedGame.characters.get(i).inParty()) {
-        this.charIndices.add(i);
-      }
-
-      this.charVertices.add(builder.currentQuadIndex() * 4);
-
-      final Rect4i charPortrait = savedGame.charPortraits.get(i);
-
-      builder.add();
-      builder.bpp(Bpp.BITS_24);
-      builder.posSize(48.0f, 48.0f);
-      builder.uv((float)charPortrait.x / this.texture.width, (float)charPortrait.y / this.texture.height);
-      builder.uvSize((float)charPortrait.w / this.texture.width, (float)charPortrait.h / this.texture.height);
-    }
-
-    this.obj = builder.build();
 
     this.highlight = this.addControl(Glyph.glyph(0x83));
     this.highlight.setY(8);
@@ -84,8 +64,13 @@ public class SeveredSaveCard extends BlankSaveCard {
   protected void delete() {
     super.delete();
 
-    this.texture.delete();
-    this.obj.delete();
+    if(this.texture != null) {
+      this.texture.delete();
+    }
+
+    if(this.obj != null) {
+      this.obj.delete();
+    }
   }
 
   public void setSelectedCharacter(final int index) {
@@ -129,6 +114,32 @@ public class SeveredSaveCard extends BlankSaveCard {
   @Override
   protected void render(final int x, final int y) {
     if(this.savedGame != null) {
+      if(this.texture == null) {
+        this.texture = Texture.png("Save card " + this.savedGame.saveName + " (" + this.savedGame.fileName + ')', this.buffer);
+      }
+
+      if(this.obj == null) {
+        final QuadBuilder builder = new QuadBuilder("Save card " + this.savedGame.saveName);
+
+        for(int i = 0; i < this.savedGame.characters.size(); i++) {
+          if(!this.charIndices.contains(i) && this.savedGame.characters.get(i).inParty()) {
+            this.charIndices.add(i);
+          }
+
+          this.charVertices.add(builder.currentQuadIndex() * 4);
+
+          final Rect4i charPortrait = this.savedGame.charPortraits.get(i);
+
+          builder.add();
+          builder.bpp(Bpp.BITS_24);
+          builder.posSize(48.0f, 48.0f);
+          builder.uv((float)charPortrait.x / this.texture.width, (float)charPortrait.y / this.texture.height);
+          builder.uvSize((float)charPortrait.w / this.texture.width, (float)charPortrait.h / this.texture.height);
+        }
+
+        this.obj = builder.build();
+      }
+
       for(int i = 0; i < 3; i++) {
         if(this.scroll + i < this.charIndices.size()) {
           final int charIndex = this.charIndices.getInt(this.scroll + i);
