@@ -11,6 +11,7 @@ import legend.core.tags.StringTag;
 import legend.game.modding.coremod.CoreMod;
 import legend.game.modding.events.config.ConfigLoadedEvent;
 import legend.game.ui.GameOverlay;
+import legend.game.unpacker.ExpandableFileData;
 import legend.game.unpacker.FileData;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -64,12 +65,15 @@ public final class ConfigStorage {
       return;
     }
 
-    final FileData data = new FileData(new byte[100 * 1024]);
+    final FileData data = new ExpandableFileData(0x100);
     final IntRef size = new IntRef();
     saveConfig(configs, location, data, size);
 
+    final byte[] out = new byte[size.get()];
+    data.read(0, out, 0, out.length);
+
     try {
-      Files.write(file, data.slice(0, size.get()).getBytes());
+      Files.write(file, out);
     } catch(final IOException e) {
       LOGGER.warn("Failed to save config file %s", file);
       LOGGER.warn("Exception", e);

@@ -55,6 +55,10 @@ public class NumberSpinner<T extends Number> extends Control {
     return new NumberSpinner<>(number, step, bigStep, Float::sum, (a, b) -> a - b, (num, s) -> num + s * step, num -> Math.clamp(num, min, max), num -> new RawText(Math.round(num * 100) + "%"));
   }
 
+  public static NumberSpinner<Long> longSpinner(final long number, final long min, final long max) {
+    return new NumberSpinner<>(number, 1L, 5L, Long::sum, (a, b) -> a - b, Long::sum, num -> Math.clamp(num, min, max));
+  }
+
   public NumberSpinner(final T number, final T step, final T bigStep, final BiFunction<T, T, T> add, final BiFunction<T, T, T> subtract, final BiFunction<T, Integer, T> scroll, final Function<T, T> clamp) {
     this(number, step, bigStep, add, subtract, scroll, clamp, t -> new RawText(t.toString()));
   }
