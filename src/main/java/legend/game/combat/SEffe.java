@@ -293,11 +293,6 @@ public final class SEffe {
   /** used renderCtmd */
   @Method(0x800de3f4L)
   public static void renderTmdSpriteEffect(final Obj obj, final EffectManagerParams<?> effectParams, final MV transforms) {
-    if((effectParams.flags_00 & 0x8) != 0) {
-      //TODO pretty sure this isn't equivalent to MATRIX#normalize
-      transforms.normal(seffeTransforms);
-    }
-
     //LAB_800de45c
     seffeTransforms.set(transforms);
 

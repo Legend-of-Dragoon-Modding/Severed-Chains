@@ -6,7 +6,7 @@ import org.joml.Vector3i;
 public abstract class EffectManagerParams<T extends EffectManagerParams<T>> {
   /**
    * <ul>
-   *   <li>0x8 - normalize light matrix before use</li>
+   *   <li>0x8 - normalize light matrix before use (used in zombie Lavitz cutscene just after everyone holds hands and Lavitz starts to fall apart)</li>
    *   <li>0x40 - disable custom lighting</li>
    *   <li>0x400_0000 - apply rotation and scale (actually, I think this means "render in 3D" and when it's disabled it doesn't transform from worldspace -> screenspace)</li>
    *   <li>0x3000_0000 - texpage translucency mode (bits 28-29)</li>
