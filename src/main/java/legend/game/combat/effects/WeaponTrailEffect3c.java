@@ -1,18 +1,18 @@
 package legend.game.combat.effects;
 
-import legend.core.renderer.BufferUsage;
-import legend.core.renderer.QueuedModelStandard;
 import legend.core.gte.MV;
 import legend.core.memory.Method;
+import legend.core.renderer.BufferUsage;
 import legend.core.renderer.Obj;
 import legend.core.renderer.PolyBuilder;
+import legend.core.renderer.QueuedModelStandard;
+import legend.core.renderer.Translucency;
 import legend.core.renderer.VertexOrder;
 import legend.game.combat.bent.BattleEntity27c;
 import legend.game.combat.types.BattleObject;
 import legend.game.scripting.ScriptState;
 import legend.game.tmd.TmdObjTable1c;
 import legend.game.types.Model124;
-import legend.core.renderer.Translucency;
 import org.joml.Math;
 import org.joml.Vector2f;
 import org.joml.Vector3f;
@@ -20,9 +20,10 @@ import org.joml.Vector3i;
 
 import java.util.Arrays;
 
-import static legend.core.GameEngine.GPU;
 import static legend.core.GameEngine.RENDERER;
 import static legend.game.Graphics.GsGetLw;
+import static legend.game.Graphics.centreScreenX_1f8003dc;
+import static legend.game.Graphics.centreScreenY_1f8003de;
 import static legend.game.combat.SEffe.transformWorldspaceToScreenspace;
 
 public class WeaponTrailEffect3c implements Effect<EffectManagerParams.WeaponTrailType> {
@@ -190,7 +191,7 @@ public class WeaponTrailEffect3c implements Effect<EffectManagerParams.WeaponTra
         obj.delete(); // mark for deletion at end of frame
 
         //LAB_800ce138
-        this.transforms.transfer.set(GPU.getOffsetX(), GPU.getOffsetY(), zFinal * 4.0f);
+        this.transforms.transfer.set(centreScreenX_1f8003dc, centreScreenY_1f8003de, zFinal * 4.0f);
         RENDERER.queueOrthoModel(obj, this.transforms, QueuedModelStandard.class);
       }
 

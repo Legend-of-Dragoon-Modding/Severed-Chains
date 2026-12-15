@@ -3,14 +3,9 @@ package legend.game;
 import legend.core.DebugHelper;
 import legend.core.MathHelper;
 import legend.core.gpu.Bpp;
-import legend.core.gpu.Gpu;
-import legend.core.gpu.GpuCommandFillVram;
-import legend.core.gpu.GpuCommandSetMaskBit;
-import legend.core.gpu.Rect4i;
 import legend.core.gte.GsCOORDINATE2;
 import legend.core.gte.MV;
 import legend.core.memory.Method;
-import legend.core.renderer.RenderEngine;
 import legend.core.renderer.Translucency;
 import legend.game.types.GsF_LIGHT;
 import legend.game.types.GsRVIEW2;
@@ -23,7 +18,6 @@ import org.joml.Vector2f;
 import org.joml.Vector3f;
 
 import javax.annotation.Nullable;
-import java.util.Arrays;
 
 import static legend.core.GameEngine.GPU;
 import static legend.core.GameEngine.GTE;
@@ -35,7 +29,6 @@ public final class Graphics {
   private static final Logger LOGGER = LogManager.getFormatterLogger(Graphics.class);
 
   public static int orderingTableBits_1f8003c0;
-  public static int zShift_1f8003c4;
   public static int orderingTableSize_1f8003c8;
   public static int zMax_1f8003cc;
   public static int zMin;
@@ -44,8 +37,6 @@ public final class Graphics {
   public static int centreScreenY_1f8003de;
   public static int displayWidth_1f8003e0;
   public static int displayHeight_1f8003e4;
-  /** Deprecated */
-  public static int zOffset_1f8003e8;
   public static int tmdGp0Tpage_1f8003ec;
   public static int tmdGp0CommandId_1f8003ee;
 
@@ -59,12 +50,6 @@ public final class Graphics {
   public static Runnable syncFrame_8004dd3c;
   public static Runnable swapDisplayBuffer_8004dd40;
 
-  private static int matrixStackIndex_80054a08;
-  private static final MV[] matrixStack_80054a0c = new MV[20];
-  static {
-    Arrays.setAll(matrixStack_80054a0c, i -> new MV());
-  }
-
   /** 60 FPS divisor (e.g. 2 means 30 FPS) */
   public static int vsyncMode_8007a3b8 = 1;
 
@@ -73,7 +58,6 @@ public final class Graphics {
   public static int clearGreen_800bb104;
   public static int clearBlue_800babc0;
 
-  public static final Rect4i displayRect_800c34c8 = new Rect4i();
   /** Incremented with each frame - overflows to 1 */
   public static int PSDCNT_800c34d0;
 
@@ -89,9 +73,6 @@ public final class Graphics {
 
   @Method(0x80012df8L)
   public static void endFrame() {
-    GPU.queueCommand(3, new GpuCommandSetMaskBit(false, Gpu.DRAW_PIXELS.ALWAYS));
-    GPU.queueCommand(orderingTableSize_1f8003c8 - 1, new GpuCommandSetMaskBit(true, Gpu.DRAW_PIXELS.ALWAYS));
-
     //LAB_80012e8c
     syncFrame_8004dd3c.run();
     swapDisplayBuffer_8004dd40.run();
@@ -115,15 +96,10 @@ public final class Graphics {
     clearRed_8007a3a8 = 0;
 
     orderingTableBits_1f8003c0 = orderingTableBits;
-    zShift_1f8003c4 = 14 - orderingTableBits;
     orderingTableSize_1f8003c8 = 1 << orderingTableBits;
     zMax_1f8003cc = (1 << orderingTableBits) - 2;
-    GPU.updateOrderingTableSize(orderingTableSize_1f8003c8);
 
     //LAB_80013040
-    GsSetDrawBuffClip();
-    GsSetDrawBuffOffset();
-
     //LAB_80013060
     GsInitGraph(width_8004dd34, height_8004dd34);
 
@@ -138,10 +114,6 @@ public final class Graphics {
   @Method(0x80013148L)
   public static void swapDisplayBuffer() {
     GsSwapDispBuff();
-
-    if(RenderEngine.legacyMode == 1) {
-      GsSortClear(clearRed_8007a3a8, clearGreen_800bb104, clearBlue_800babc0);
-    }
 
     RENDERER.api().clearColour(clearRed_8007a3a8 / 255.0f, clearGreen_800bb104 / 255.0f, clearBlue_800babc0 / 255.0f);
   }
@@ -231,8 +203,6 @@ public final class Graphics {
     GsInit3D();
 
     initDisplay(displayWidth, displayHeight);
-    GsSetDrawBuffClip();
-    GsSetDrawBuffOffset();
   }
 
   /**
@@ -244,9 +214,7 @@ public final class Graphics {
   @Method(0x8003bca4L)
   public static void GsInitGraph2(final int displayWidth, final int displayHeight) {
     ResetGraph();
-
-    GPU.drawingOffset(0, 0);
-    GPU.displayMode(displayWidth, displayHeight);
+    RENDERER.setProjectionSize(displayWidth == 384 ? 368 : displayWidth, displayHeight);
   }
 
   @Method(0x8003be28L)
@@ -266,55 +234,23 @@ public final class Graphics {
     centreScreenX_1f8003dc = 0;
     centreScreenY_1f8003de = 0;
 
-    displayRect_800c34c8.set(0, 0, displayWidth, displayHeight);
-
     PSDCNT_800c34d0 = 1;
   }
 
-  /**
-   * <p>Register a screen clear command in the OT.</p>
-   *
-   * <p>Sets a screen clear command at the start of the OT indicated by otp. Should be called after
-   * GsSwapDispBuff(). Note: Actual clearing isn’t executed until GsDrawOt() is used to start drawing.</p>
-   */
-  @Method(0x8003c048L)
-  public static void GsSortClear(final int r, final int g, final int b) {
-    GPU.queueCommand(orderingTableSize_1f8003c8 - 1, new GpuCommandFillVram(r, g, b));
-  }
-
-  @Method(0x8003c1c0L)
-  public static void GsSetDrawBuffOffset() {
-    GPU.drawingOffset(centreScreenX_1f8003dc, centreScreenY_1f8003de);
-  }
-
-  /**
-   * Set drawing clipping area.<p>
-   * Sets clipping for drawing. The clipping value set by GsSetClip2D() is set in libgs.<p>
-   * This value is a relative one within the double buffers, so the clipping position does not change when buffers
-   * are swapped.<p>
-   * This function does not execute correctly if GPU drawing is in progress. Use ResetGraph(1) to terminate any
-   * current drawing process or DrawSync() to wait until the process is completed.
-   */
-  @Method(0x8003c2d0L)
-  public static void GsSetDrawBuffClip() {
-    GPU.drawingArea(displayRect_800c34c8.x, displayRect_800c34c8.y, displayRect_800c34c8.w, displayRect_800c34c8.h);
-  }
-
-  /**
-   * <p>Swaps double buffers.</p>
-   *
-   * <p>Exchanges the display buffer with the drawing buffer according to data set by GsDefDispBuff(). Normally,
-   * swapping is done immediately after beginning vertical blanking. This function<ul>
-   * <li>Sets display starting address</li>
-   * <li>Cancels blanking</li>
-   * <li>Sets double buffer index</li>
-   * <li>Switches two-dimensional clipping</li>
-   * <li>Sets libgpu offset</li>
-   * <li>Sets libgs offset</li></ul></p>
-   *
-   * <p>This function does not execute correctly when GPU drawing is in progress, so it is necessary to call this
-   * function after terminating drawing using ResetGraph (1).</p>
-   */
+  /// Swaps double buffers.
+  ///
+  /// Exchanges the display buffer with the drawing buffer according to data set by GsDefDispBuff(). Normally,
+  /// swapping is done immediately after beginning vertical blanking. This function
+  ///
+  ///   - Sets display starting address
+  ///   - Cancels blanking
+  ///   - Sets double buffer index
+  ///   - Switches two-dimensional clipping
+  ///   - Sets libgpu offset
+  ///   - Sets libgs offset
+  ///
+  /// This function does not execute correctly when GPU drawing is in progress, so it is necessary to call this
+  /// function after terminating drawing using ResetGraph (1).
   @Method(0x8003c350L)
   public static void GsSwapDispBuff() {
     // GsIncFrame macro
@@ -338,19 +274,10 @@ public final class Graphics {
     //LAB_8003c468
   }
 
-  private static final Matrix3f lightSource = new Matrix3f();
-
-  @Method(0x8003c4a0L)
-  public static void GsSetLightMatrix(final Matrix3f mp) {
-    lightDirectionMatrix_800c34e8.mul(mp, lightSource);
-    GTE.setLightSourceMatrix(lightSource);
-  }
-
   @Method(0x8003c5e0L)
   public static void setDrawOffset() {
     centreScreenX_1f8003dc = displayWidth_1f8003e0 / 2;
     centreScreenY_1f8003de = displayHeight_1f8003e4 / 2;
-    GsSetDrawBuffOffset();
   }
 
   /**
@@ -410,8 +337,6 @@ public final class Graphics {
     }
 
     //LAB_8003cb34
-    GTE.setLightColourMatrix(lightColourMatrix_800c3508);
-
     //LAB_8003cb88
     return 0;
   }
@@ -575,155 +500,6 @@ public final class Graphics {
     m1.transfer.add(out);
   }
 
-  /**
-   * Calculates a local screen perspective transformation matrix from the GsCOORDINATE2 structure pointed
-   * to by the coord argument and stores the result in the MATRIX structure pointed to by the m argument.
-   * <p>
-   * For high speed operation, the function retains the result of calculation at each node of the hierarchical
-   * coordinate system. When the next GsGetLs() function is called, calculation up to the node to which no
-   * changes have been made is omitted. This is controlled by a GsCOORDINATE2 member flag (libgs replaces
-   * 1 in flags already calculated by GsCOORDINATE2).
-   * <p>
-   * If the contents of a superior node are changed, the effect on a subordinate node is handled by libgs, so it is
-   * not necessary to clear the flags of all subordinate nodes of the changed superior node.
-   *
-   * @param coord Pointer to local coordinate system
-   * @param matrix Pointer to matrix
-   */
-  @Method(0x8003d9d0L)
-  public static void GsGetLs(final GsCOORDINATE2 coord, final MV matrix) {
-    GsCOORDINATE2 current = coord;
-    int count = 0;
-    int a1 = 100;
-
-    //LAB_8003da00
-    do {
-      coord2s_800c35a8[count] = current;
-      if(current.super_ == null) {
-        if(current.flg == 0 || current.flg == PSDCNT_800c34d0) {
-          //LAB_8003da3c
-          current.workm.set(current.coord);
-          matrix.set(current.workm);
-          current.flg = PSDCNT_800c34d0;
-          break;
-        }
-
-        //LAB_8003dacc
-        count = a1 + 1;
-
-        if(a1 == 100) {
-          matrix.set(coord2s_800c35a8[0].workm);
-          count = 0;
-          break;
-        }
-
-        //LAB_8003db28
-        matrix.set(coord2s_800c35a8[count].workm);
-        break;
-      }
-
-      //LAB_8003db7c
-      if(current.flg == PSDCNT_800c34d0) {
-        matrix.set(current.workm);
-        break;
-      }
-
-      //LAB_8003dbd8
-      if(current.flg == 0) {
-        a1 = count;
-      }
-
-      //LAB_8003dbe4
-      current = current.super_;
-      count++;
-    } while(true);
-
-    //LAB_8003dbec
-    //LAB_8003dc00
-    for(int i = count - 1; i >= 0; i--) {
-      final GsCOORDINATE2 coord2 = coord2s_800c35a8[i];
-      GsMulCoord3(matrix, coord2.coord);
-      coord2.workm.set(matrix);
-      coord2.flg = PSDCNT_800c34d0;
-    }
-
-    //LAB_8003dc70
-    GsMulCoord2(worldToScreenMatrix_800c3548, matrix);
-  }
-
-  /**
-   * Calculate local world and local screen matrices.
-   * <p>
-   * GsGetLws() calculates local world and local screen coordinates. It is faster than calling GsGetLw() followed
-   * by calling GsGetLs(). When you use GsSetLightMatrix(), you pass it the lw matrix.
-   *
-   * @param coord Pointer to local coordinates
-   * @param lw Pointer to matrix that stores the local world coordinates
-   * @param ls Pointer to matrix that stores the local screen coordinates
-   */
-  @Method(0x8003dca0L)
-  public static void GsGetLws(GsCOORDINATE2 coord, final MV lw, final MV ls) {
-    int count = 0;
-    int a = 100;
-
-    //LAB_8003dcd8
-    do {
-      coord2s_800c35a8[count] = coord;
-
-      if(coord.super_ == null) { // If top level coord2...
-        if(coord.flg == PSDCNT_800c34d0 || coord.flg == 0) { // ...and not initialized (or initialized this frame - maybe prevents loops?)
-          //LAB_8003dd14
-          coord.flg = PSDCNT_800c34d0;
-          coord.workm.set(coord.coord);
-          lw.set(coord.workm);
-          break;
-        }
-
-        //LAB_8003dda4
-        if(a == 100) { // ...and this is the only coord2
-          lw.set(coord2s_800c35a8[0].workm);
-          count = 0;
-          break;
-        }
-
-        //LAB_8003de00
-        count = a + 1;
-        lw.set(coord2s_800c35a8[count].workm);
-        break;
-      }
-
-      //LAB_8003de54
-      if(coord.flg == PSDCNT_800c34d0) {
-        lw.set(coord.workm);
-        break;
-      }
-
-      //LAB_8003deb0
-      if(coord.flg == 0) {
-        a = count;
-      }
-
-      //LAB_8003debc
-      coord = coord.super_;
-      count++;
-    } while(true);
-
-    //LAB_8003dec4
-    //LAB_8003ded8
-    for(int i = count - 1; i >= 0; i--) {
-      final GsCOORDINATE2 c = coord2s_800c35a8[i];
-
-      GsMulCoord3(lw, c.coord);
-
-      c.flg = PSDCNT_800c34d0;
-      c.workm.set(lw);
-    }
-
-    //LAB_8003df48
-    ls.set(lw);
-    GsMulCoord2(worldToScreenMatrix_800c3548, ls);
-  }
-
   private static final MV cameraTemp = new MV();
   private static final MV cameraLw = new MV();
   private static final MV cameraTransposedLw = new MV();
@@ -862,30 +638,6 @@ public final class Graphics {
     GTE.setScreenOffset(0, 0);
   }
 
-  @Method(0x8003ef80L)
-  public static void PushMatrix() {
-    if(matrixStackIndex_80054a08 >= 20) {
-      throw new RuntimeException("Error: Can't push matrix, stack(max 20) is full!");
-    }
-
-    //LAB_8003efc0
-    GTE.getTransforms(matrixStack_80054a0c[matrixStackIndex_80054a08]);
-
-    matrixStackIndex_80054a08++;
-  }
-
-  @Method(0x8003f024L)
-  public static void PopMatrix() {
-    if(matrixStackIndex_80054a08 == 0) {
-      throw new RuntimeException("Error: Can't pop matrix, stack is empty!");
-    }
-
-    //LAB_8003f060
-    matrixStackIndex_80054a08--;
-
-    GTE.setTransforms(matrixStack_80054a0c[matrixStackIndex_80054a08]);
-  }
-
   @Method(0x8003f8a0L)
   public static void getScreenOffset(final Vector2f offset) {
     GTE.getScreenOffset(offset);
@@ -902,44 +654,5 @@ public final class Graphics {
       RENDERER.setProjectionDepth(distance);
       GTE.setProjectionPlaneDistance(distance);
     }
-  }
-
-  /** Returns Z */
-  @Method(0x8003f900L)
-  public static float perspectiveTransform(final Vector3f worldCoords, final Vector2f screenCoords) {
-    GTE.perspectiveTransform(worldCoords);
-    screenCoords.set(GTE.getScreenX(2), GTE.getScreenY(2));
-    return GTE.getScreenZ(3) / 4.0f;
-  }
-
-  /**
-   * <p>Perform coordinate and perspective transformation for 4 vertices.</p>
-   *
-   * <p>After transforming the four coordinate vectors v0, v1, v2, and v3 using a rotation matrix, the function
-   * performs perspective transformation, and returns four screen coordinates sxy0, sxy1, sxy2, and sxy3. It
-   * also returns an interpolation value for depth queueing to p corresponding to v3.</p>
-   *
-   * @param v0 Vector 0
-   * @param v1 Vector 1
-   * @param v2 Vector 2
-   * @param v3 Vector 3
-   * @param sxy0 Screen coords 0 (out)
-   * @param sxy1 Screen coords 1 (out)
-   * @param sxy2 Screen coords 2 (out)
-   * @param sxy3 Screen coords 3 (out)
-   *
-   * @return 1/4 of the Z component sz of the screen coordinates corresponding to v3.
-   */
-  @Method(0x8003f9c0L)
-  public static float RotTransPers4(final Vector3f v0, final Vector3f v1, final Vector3f v2, final Vector3f v3, final Vector2f sxy0, final Vector2f sxy1, final Vector2f sxy2, final Vector2f sxy3) {
-    GTE.perspectiveTransformTriangle(v0, v1, v2);
-    sxy0.set(GTE.getScreenX(0), GTE.getScreenY(0));
-    sxy1.set(GTE.getScreenX(1), GTE.getScreenY(1));
-    sxy2.set(GTE.getScreenX(2), GTE.getScreenY(2));
-
-    GTE.perspectiveTransform(v3);
-    sxy3.set(GTE.getScreenX(2), GTE.getScreenY(2));
-
-    return GTE.getScreenZ(3) / 4.0f;
   }
 }

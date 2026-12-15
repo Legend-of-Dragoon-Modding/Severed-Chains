@@ -3,13 +3,14 @@ package legend.game.combat.effects;
 import legend.core.MathHelper;
 import legend.core.memory.Method;
 import legend.core.memory.types.TriConsumer;
+import legend.core.renderer.Translucency;
 import legend.game.scripting.ScriptState;
 import legend.game.scripting.ScriptedObject;
-import legend.core.renderer.Translucency;
 import org.joml.Vector2f;
 import org.joml.Vector3f;
 
-import static legend.core.GameEngine.GPU;
+import static legend.game.Graphics.centreScreenX_1f8003dc;
+import static legend.game.Graphics.centreScreenY_1f8003de;
 import static legend.game.Scus94491BpeSegment.battleUiParts;
 import static legend.game.combat.Battle.asciiTable_800fa788;
 
@@ -35,7 +36,7 @@ public class AdditionNameTextEffect1c implements ScriptedObject {
   public void renderScriptDebug(final ScriptState<? extends ScriptedObject> state) {
     final Vector2f viewspace = new Vector2f(this.ptr_18[0].offsetX_08, this.ptr_18[0].offsetY_06);
     ScriptedObject.renderScriptDebug(viewspace, this.getColour());
-    ScriptedObject.renderScriptDebugText(state, viewspace.x + GPU.getOffsetX() - 9.0f, viewspace.y + GPU.getOffsetY() - 9.0f);
+    ScriptedObject.renderScriptDebugText(state, viewspace.x + centreScreenX_1f8003dc - 9.0f, viewspace.y + centreScreenY_1f8003de - 9.0f);
   }
 
   @Method(0x800d37dcL)

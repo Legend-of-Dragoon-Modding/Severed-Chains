@@ -1,15 +1,16 @@
 package legend.game;
 
 import legend.core.GameEngine;
-import legend.core.renderer.QueuedModelStandard;
 import legend.core.font.Font;
 import legend.core.gpu.Bpp;
 import legend.core.gte.MV;
 import legend.core.memory.Method;
-import legend.core.renderer.Obj;
-import legend.core.renderer.QuadBuilder;
 import legend.core.platform.input.InputAction;
 import legend.core.platform.input.InputCodepoints;
+import legend.core.renderer.Obj;
+import legend.core.renderer.QuadBuilder;
+import legend.core.renderer.QueuedModelStandard;
+import legend.core.renderer.Translucency;
 import legend.game.inventory.screens.FontOptions;
 import legend.game.inventory.screens.TextColour;
 import legend.game.modding.coremod.CoreMod;
@@ -28,7 +29,6 @@ import legend.game.types.TextboxState;
 import legend.game.types.TextboxText84;
 import legend.game.types.TextboxTextState;
 import legend.game.types.TextboxType;
-import legend.core.renderer.Translucency;
 import legend.lodmod.LodConfig;
 import legend.lodmod.LodEngineStateTypes;
 import org.joml.Math;
@@ -40,12 +40,9 @@ import java.util.Arrays;
 
 import static legend.core.GameEngine.CONFIG;
 import static legend.core.GameEngine.DEFAULT_FONT;
-import static legend.core.GameEngine.GPU;
 import static legend.core.GameEngine.PLATFORM;
 import static legend.core.GameEngine.REGISTRIES;
 import static legend.core.GameEngine.RENDERER;
-import static legend.game.modding.coremod.CoreMod.QUICK_TEXT_CONFIG;
-import static legend.game.sound.Audio.playMenuSound;
 import static legend.game.EngineStates.currentEngineState_8004dd04;
 import static legend.game.Graphics.centreScreenX_1f8003dc;
 import static legend.game.Graphics.centreScreenY_1f8003de;
@@ -55,7 +52,9 @@ import static legend.game.Scus94491BpeSegment_800b.tickCount_800bb0fc;
 import static legend.game.modding.coremod.CoreMod.INPUT_ACTION_MENU_CONFIRM;
 import static legend.game.modding.coremod.CoreMod.INPUT_ACTION_MENU_DOWN;
 import static legend.game.modding.coremod.CoreMod.INPUT_ACTION_MENU_UP;
+import static legend.game.modding.coremod.CoreMod.QUICK_TEXT_CONFIG;
 import static legend.game.modding.coremod.CoreMod.REDUCE_MOTION_FLASHING_CONFIG;
+import static legend.game.sound.Audio.playMenuSound;
 
 public final class Text {
   private Text() { }
@@ -1680,10 +1679,10 @@ public final class Text {
             final int height = 12 - scrollH;
 
             textboxText.transforms.identity();
-            textboxText.transforms.transfer.set(GPU.getOffsetX() + x + 1, GPU.getOffsetY() + y - scrollH + 1, (textboxText.z_0c + 1) * 4.0f);
+            textboxText.transforms.transfer.set(centreScreenX_1f8003dc + x + 1, centreScreenY_1f8003de + y - scrollH + 1, (textboxText.z_0c + 1) * 4.0f);
             DEFAULT_FONT.queueChar(c, textboxText.transforms)
               .monochrome(0.0f)
-              .scissor(GPU.getOffsetX() + x, GPU.getOffsetY() + y + 2, DEFAULT_FONT.charWidth(c) + 1, height)
+              .scissor(centreScreenX_1f8003dc + x, centreScreenY_1f8003de + y + 2, DEFAULT_FONT.charWidth(c) + 1, height)
               .worldScissor().set(0, 0, RENDERER.getRenderWidth(), RENDERER.getRenderHeight());
 
             textboxText.transforms.transfer.x--;
@@ -1692,7 +1691,7 @@ public final class Text {
 
             DEFAULT_FONT.queueChar(c, textboxText.transforms)
               .colour(chr.colour_04.r / 255.0f, chr.colour_04.g / 255.0f, chr.colour_04.b / 255.0f)
-              .scissor(GPU.getOffsetX() + x, GPU.getOffsetY() + y + 1, DEFAULT_FONT.charWidth(c) + 1, height)
+              .scissor(centreScreenX_1f8003dc + x, centreScreenY_1f8003de + y + 1, DEFAULT_FONT.charWidth(c) + 1, height)
               .worldScissor().set(0, 0, RENDERER.getRenderWidth(), RENDERER.getRenderHeight());
           }
         }

@@ -5,20 +5,21 @@ import legend.core.memory.Method;
 import legend.core.renderer.BufferUsage;
 import legend.core.renderer.Obj;
 import legend.core.renderer.PolyBuilder;
+import legend.core.renderer.Translucency;
 import legend.core.renderer.VertexOrder;
 import legend.game.combat.effects.EffectManagerData6c;
 import legend.game.combat.effects.EffectManagerParams;
 import legend.game.combat.types.BattleObject;
 import legend.game.scripting.ScriptState;
-import legend.core.renderer.Translucency;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 import javax.annotation.Nullable;
 import java.util.Arrays;
 
-import static legend.core.GameEngine.GPU;
 import static legend.core.GameEngine.RENDERER;
+import static legend.game.Graphics.centreScreenX_1f8003dc;
+import static legend.game.Graphics.centreScreenY_1f8003de;
 import static legend.game.combat.SEffe.FUN_800cfc20;
 
 public class LineParticle extends ParticleEffectData98 {
@@ -148,7 +149,7 @@ public class LineParticle extends ParticleEffectData98 {
         .build();
 
       RENDERER.queueLine(obj, this.identity, (particleMetrics.z_04 + manager.params_10.z_22) * 4.0f, particleMetrics.p0, particleMetrics.p1)
-        .screenspaceOffset(GPU.getOffsetX(), GPU.getOffsetY());
+        .screenspaceOffset(centreScreenX_1f8003dc, centreScreenY_1f8003de);
 
       obj.delete(); // Mark for deletion after this frame
     }

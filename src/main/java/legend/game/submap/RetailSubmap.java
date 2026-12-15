@@ -74,14 +74,13 @@ import static legend.game.DrgnFiles.loadDrgnDir;
 import static legend.game.DrgnFiles.loadDrgnFile;
 import static legend.game.Graphics.GsGetLw;
 import static legend.game.Graphics.GsSetSmapRefView2L;
-import static legend.game.Graphics.lightColourMatrix_800c3508;
-import static legend.game.Graphics.lightDirectionMatrix_800c34e8;
+import static legend.game.Graphics.centreScreenX_1f8003dc;
+import static legend.game.Graphics.centreScreenY_1f8003de;
 import static legend.game.Graphics.orderingTableBits_1f8003c0;
 import static legend.game.Graphics.setProjectionPlaneDistance;
 import static legend.game.Graphics.tmdGp0Tpage_1f8003ec;
 import static legend.game.Graphics.vsyncMode_8007a3b8;
 import static legend.game.Graphics.worldToScreenMatrix_800c3548;
-import static legend.game.Graphics.zOffset_1f8003e8;
 import static legend.game.Models.animateModel;
 import static legend.game.Models.applyModelRotationAndScale;
 import static legend.game.Models.initModel;
@@ -1212,7 +1211,7 @@ public class RetailSubmap extends Submap {
   @Override
   public void preDraw() {
     RENDERER.scissorStack.push();
-    RENDERER.scissorStack.setRescale(this.backgroundRect.x + Math.round(GPU.getOffsetX() + this.submapOffsetX_800cb560 + this.screenOffset.x), this.backgroundRect.y, this.backgroundRect.w, this.backgroundRect.h);
+    RENDERER.scissorStack.setRescale(this.backgroundRect.x + Math.round(centreScreenX_1f8003dc + this.submapOffsetX_800cb560 + this.screenOffset.x), this.backgroundRect.y, this.backgroundRect.w, this.backgroundRect.h);
   }
 
   @Override
@@ -1235,7 +1234,7 @@ public class RetailSubmap extends Submap {
     }
 
     this.backgroundTransforms.identity();
-    this.backgroundTransforms.transfer.set(GPU.getOffsetX() + this.submapOffsetX_800cb560 + this.screenOffset.x, GPU.getOffsetY() + this.submapOffsetY_800cb564 + this.screenOffset.y, 0.0f);
+    this.backgroundTransforms.transfer.set(centreScreenX_1f8003dc + this.submapOffsetX_800cb560 + this.screenOffset.x, centreScreenY_1f8003de + this.submapOffsetY_800cb564 + this.screenOffset.y, 0.0f);
 
     RENDERER
       .queueOrthoModel(this.backgroundObj, this.backgroundTransforms, QueuedModelStandard.class)
@@ -1370,7 +1369,7 @@ public class RetailSubmap extends Submap {
         }
 
         this.backgroundTransforms.identity();
-        this.backgroundTransforms.transfer.set(GPU.getOffsetX() + this.submapOffsetX_800cb560 + this.screenOffset.x + x, GPU.getOffsetY() + this.submapOffsetY_800cb564 + this.screenOffset.y + y, z * 4.0f);
+        this.backgroundTransforms.transfer.set(centreScreenX_1f8003dc + this.submapOffsetX_800cb560 + this.screenOffset.x + x, centreScreenY_1f8003de + this.submapOffsetY_800cb564 + this.screenOffset.y + y, z * 4.0f);
         RENDERER
           .queueOrthoModel(metrics.obj, this.backgroundTransforms, QueuedModelStandard.class)
           .texture(this.foregroundTextures[i]);
@@ -1463,7 +1462,6 @@ public class RetailSubmap extends Submap {
 
   @Method(0x800eee48L)
   private void renderSubmapModel(final Model124 model, final Matrix4f matrix) {
-    zOffset_1f8003e8 = model.zOffset_a0;
     tmdGp0Tpage_1f8003ec = model.tpage_108;
 
     //LAB_800eee94
@@ -1473,12 +1471,10 @@ public class RetailSubmap extends Submap {
       GsGetLw(dobj2.coord2_04, this.submapModelLw);
 
       RENDERER.queueModel(dobj2.tmd_08.getObj(), matrix, this.submapModelLw, QueuedModelTmd.class)
-        .screenspaceOffset(GPU.getOffsetX() + GTE.getScreenOffsetX() - 184, GPU.getOffsetY() + GTE.getScreenOffsetY() - 120)
+        .screenspaceOffset(centreScreenX_1f8003dc + GTE.getScreenOffsetX() - 184, centreScreenY_1f8003de + GTE.getScreenOffsetY() - 120)
         .depthOffset(model.zOffset_a0 * 4)
         .usePs1Depth(model.usePs1Depth)
-        .lightDirection(lightDirectionMatrix_800c34e8)
-        .lightColour(lightColourMatrix_800c3508)
-        .backgroundColour(GTE.backgroundColour)
+        .standardLighting()
         .tmdTranslucency(tmdGp0Tpage_1f8003ec >>> 5 & 0b11);
     }
     //LAB_800eef0c

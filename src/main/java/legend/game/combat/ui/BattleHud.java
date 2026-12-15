@@ -60,7 +60,6 @@ import java.util.Set;
 
 import static legend.core.GameEngine.CONFIG;
 import static legend.core.GameEngine.EVENTS;
-import static legend.core.GameEngine.GPU;
 import static legend.core.GameEngine.PLATFORM;
 import static legend.core.GameEngine.REGISTRIES;
 import static legend.core.GameEngine.RENDERER;
@@ -323,7 +322,7 @@ public class BattleHud {
 
     //LAB_800ece9c
     this.battleMenu_800c6c34.transforms.identity();
-    this.battleMenu_800c6c34.transforms.transfer.set(GPU.getOffsetX() + screenCoords.x - 8, GPU.getOffsetY() + screenCoords.y + targetArrowOffsetY_800fb188[tickCount_800bb0fc & 0x7], 112.0f);
+    this.battleMenu_800c6c34.transforms.transfer.set(centreScreenX_1f8003dc + screenCoords.x - 8, centreScreenY_1f8003de + screenCoords.y + targetArrowOffsetY_800fb188[tickCount_800bb0fc & 0x7], 112.0f);
     RENDERER.queueOrthoModel(this.battleMenu_800c6c34.menuObj, this.battleMenu_800c6c34.transforms, QueuedModelStandard.class)
       .vertices(this.battleMenu_800c6c34.targetArrowsObjOffset + colour * 4, 4)
       .translucency(Translucency.HALF_B_PLUS_HALF_F);
@@ -605,8 +604,8 @@ public class BattleHud {
 
           if(brightnessIndex0 != 0) {
             final int v1_0 = (6 - this.hudFade) * 8 + 100;
-            final int x = displayStats.x_00 - centreScreenX_1f8003dc + 24 / 2 - 44;
-            final int y = displayStats.y_02 - centreScreenY_1f8003de + 32 / 2 - 22;
+            final int x = displayStats.x_00 + 24 / 2 - 44;
+            final int y = displayStats.y_02 + 32 / 2 - 22;
             int dimVertexPositionModifier = 26 * v1_0 / 100 / 2;
             final int x0 = x - dimVertexPositionModifier;
             final int x1 = x + dimVertexPositionModifier - 1;
@@ -726,14 +725,14 @@ public class BattleHud {
 
               //LAB_800f0738
               //LAB_800f0780
-              final int left = displayStats.x_00 - centreScreenX_1f8003dc + 3;
-              final int top = displayStats.y_02 - centreScreenY_1f8003de + 8;
+              final int left = displayStats.x_00 + 3;
+              final int top = displayStats.y_02 + 8;
               final int right = left + Math.max(0, spBarW * 35 / 100);
               final int bottom = top + 3;
 
               final int[] spBarColours = player.character.template.getSpBarColours(spBarIndex);
 
-              this.spBarTransforms.transfer.set(GPU.getOffsetX() + left, GPU.getOffsetY() + top, 120.0f + i * 0.1f);
+              this.spBarTransforms.transfer.set(left, top, 120.0f + i * 0.1f);
               this.spBarTransforms.scaling(right - left, bottom - top, 1.0f);
 
               RENDERER.queueOrthoModel(this.spBars, this.spBarTransforms, QueuedModelStandard.class).colour(spBarColours[0] / 255.0f, spBarColours[1] / 255.0f, spBarColours[2] / 255.0f);
@@ -742,18 +741,14 @@ public class BattleHud {
             //SP border
             //LAB_800f0910
             for(int i = 0; i < 4; i++) {
-              final int offsetX = displayStats.x_00 - centreScreenX_1f8003dc;
-              final int offsetY = displayStats.y_02 - centreScreenY_1f8003de;
-              this.drawLine(spBarBorderMetrics_800fb46c[i].x1_00 + offsetX, spBarBorderMetrics_800fb46c[i].y1_01 + offsetY, spBarBorderMetrics_800fb46c[i].x2_02 + offsetX, spBarBorderMetrics_800fb46c[i].y2_03 + offsetY, 0x60, 0x60, 0x60, false);
+              this.drawLine(spBarBorderMetrics_800fb46c[i].x1_00 + displayStats.x_00, spBarBorderMetrics_800fb46c[i].y1_01 + displayStats.y_02, spBarBorderMetrics_800fb46c[i].x2_02 + displayStats.x_00, spBarBorderMetrics_800fb46c[i].y2_03 + displayStats.y_02, 0x60, 0x60, 0x60, false);
             }
 
             //Full SP meter
             if(sp.isFull() && (tickCount_800bb0fc & 0x1) != 0) {
               //LAB_800f09ec
               for(int i = 0; i < 4; i++) {
-                final int offsetX = displayStats.x_00 - centreScreenX_1f8003dc;
-                final int offsetY = displayStats.y_02 - centreScreenY_1f8003de;
-                this.drawLine(spBarFlashingBorderMetrics_800fb47c[i].x1_00 + offsetX, spBarFlashingBorderMetrics_800fb47c[i].y1_01 + offsetY, spBarFlashingBorderMetrics_800fb47c[i].x2_02 + offsetX, spBarFlashingBorderMetrics_800fb47c[i].y2_03 + offsetY, 0x80, 0, 0, false);
+                this.drawLine(spBarFlashingBorderMetrics_800fb47c[i].x1_00 + displayStats.x_00, spBarFlashingBorderMetrics_800fb47c[i].y1_01 + displayStats.y_02, spBarFlashingBorderMetrics_800fb47c[i].x2_02 + displayStats.x_00, spBarFlashingBorderMetrics_800fb47c[i].y2_03 + displayStats.y_02, 0x80, 0, 0, false);
               }
             }
           }
@@ -2115,7 +2110,7 @@ public class BattleHud {
 
   @Method(0x800f9ee8L)
   private void drawLine(final int x1, final int y1, final int x2, final int y2, final int r, final int g, final int b, final boolean translucent) {
-    this.lineTransforms.transfer.set(GPU.getOffsetX() + x1, GPU.getOffsetY() + y1, 120.0f);
+    this.lineTransforms.transfer.set(x1, y1, 120.0f);
     this.lineTransforms.scaling(x2 - x1 + 1, y2 - y1 + 1, 1.0f);
 
     if(translucent) {

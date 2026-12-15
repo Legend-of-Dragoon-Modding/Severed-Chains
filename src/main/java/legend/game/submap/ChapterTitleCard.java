@@ -1,21 +1,22 @@
 package legend.game.submap;
 
-import legend.core.renderer.QueuedModelStandard;
 import legend.core.gpu.Bpp;
 import legend.core.gte.MV;
 import legend.core.memory.Method;
 import legend.core.renderer.Obj;
 import legend.core.renderer.QuadBuilder;
-import legend.game.tim.Tim;
+import legend.core.renderer.QueuedModelStandard;
 import legend.core.renderer.Translucency;
+import legend.game.tim.Tim;
 import legend.game.unpacker.FileData;
 import org.joml.Vector2f;
 
 import java.util.List;
 
-import static legend.core.GameEngine.GPU;
 import static legend.core.GameEngine.RENDERER;
 import static legend.game.DrgnFiles.loadDrgnDir;
+import static legend.game.Graphics.centreScreenX_1f8003dc;
+import static legend.game.Graphics.centreScreenY_1f8003de;
 import static legend.game.Graphics.vsyncMode_8007a3b8;
 
 public class ChapterTitleCard {
@@ -367,7 +368,7 @@ public class ChapterTitleCard {
 
           //LAB_800e3b14
           this.transforms.scaling(right - left, bottom - top, 1.0f);
-          this.transforms.transfer.set(GPU.getOffsetX() + left, GPU.getOffsetY() + top, 112.1f);
+          this.transforms.transfer.set(centreScreenX_1f8003dc + left, centreScreenY_1f8003de + top, 112.1f);
           RENDERER.queueOrthoModel(shadow, this.transforms, QueuedModelStandard.class)
             .vertices(0, 4)
             .monochrome(this.chapterTitleBrightness_800c6728);
@@ -378,7 +379,7 @@ public class ChapterTitleCard {
           bottom = this.chapterTitleDropShadowOffset_800c670c.y + this.chapterTitleOrigin_800c687c.y + this.chapterTitleNameOffset_800c671c.y + 45;
 
           this.transforms.scaling(right - left, bottom - top, 1.0f);
-          this.transforms.transfer.set(GPU.getOffsetX() + left, GPU.getOffsetY() + top, 112.1f);
+          this.transforms.transfer.set(centreScreenX_1f8003dc + left, centreScreenY_1f8003de + top, 112.1f);
           RENDERER.queueOrthoModel(shadow, this.transforms, QueuedModelStandard.class)
             .vertices(4, 4)
             .monochrome(this.chapterTitleBrightness_800c6728);
@@ -393,7 +394,7 @@ public class ChapterTitleCard {
         bottom = this.chapterTitleOrigin_800c687c.y - (this.chapterTitleNumberOffset_800c6714.y + 30);
 
         this.transforms.scaling(right - left, bottom - top, 1.0f);
-        this.transforms.transfer.set(GPU.getOffsetX() + left, GPU.getOffsetY() + top, 112.0f);
+        this.transforms.transfer.set(centreScreenX_1f8003dc + left, centreScreenY_1f8003de + top, 112.0f);
         RENDERER.queueOrthoModel(text, this.transforms, QueuedModelStandard.class)
           .vertices(0, 4)
           .monochrome(this.chapterTitleBrightness_800c6728);
@@ -404,7 +405,7 @@ public class ChapterTitleCard {
         bottom = this.chapterTitleOrigin_800c687c.y + this.chapterTitleNameOffset_800c671c.y + 45;
 
         this.transforms.scaling(right - left, bottom - top, 1.0f);
-        this.transforms.transfer.set(GPU.getOffsetX() + left, GPU.getOffsetY() + top, 112.0f);
+        this.transforms.transfer.set(centreScreenX_1f8003dc + left, centreScreenY_1f8003de + top, 112.0f);
         RENDERER.queueOrthoModel(text, this.transforms, QueuedModelStandard.class)
           .vertices(4, 4)
           .monochrome(this.chapterTitleBrightness_800c6728);

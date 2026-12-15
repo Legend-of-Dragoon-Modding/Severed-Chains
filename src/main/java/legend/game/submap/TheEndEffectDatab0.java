@@ -14,6 +14,8 @@ import org.joml.Vector2i;
 
 import static legend.core.GameEngine.GPU;
 import static legend.core.GameEngine.RENDERER;
+import static legend.game.Graphics.centreScreenX_1f8003dc;
+import static legend.game.Graphics.centreScreenY_1f8003de;
 import static legend.game.Graphics.vsyncMode_8007a3b8;
 
 public class TheEndEffectDatab0 {
@@ -157,7 +159,7 @@ public class TheEndEffectDatab0 {
       }
 
       //LAB_800eeb0c
-      this.transforms.transfer.set(GPU.getOffsetX(), GPU.getOffsetY(), 0.0f);
+      this.transforms.transfer.set(centreScreenX_1f8003dc, centreScreenY_1f8003de, 0.0f);
       RENDERER.queueOrthoModel(this.text, this.transforms, QueuedModelStandard.class)
         .monochrome(this.brightness_0c);
     }

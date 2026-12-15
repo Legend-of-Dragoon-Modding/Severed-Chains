@@ -6,7 +6,8 @@ import legend.game.scripting.ScriptedObject;
 import org.joml.Vector2f;
 import org.joml.Vector3f;
 
-import static legend.core.GameEngine.GPU;
+import static legend.game.Graphics.centreScreenX_1f8003dc;
+import static legend.game.Graphics.centreScreenY_1f8003de;
 
 public class ThunderArrowEffect1c implements ScriptedObject {
   public int count_00;
@@ -28,6 +29,6 @@ public class ThunderArrowEffect1c implements ScriptedObject {
   public void renderScriptDebug(final ScriptState<? extends ScriptedObject> state) {
     final Vector2f viewspace = new Vector2f(this._18[0][0].x_00, this._18[0][0].y_02);
     ScriptedObject.renderScriptDebug(viewspace, this.getColour());
-    ScriptedObject.renderScriptDebugText(state, viewspace.x + GPU.getOffsetX() - 9.0f, viewspace.y + GPU.getOffsetY() - 9.0f);
+    ScriptedObject.renderScriptDebugText(state, viewspace.x + centreScreenX_1f8003dc - 9.0f, viewspace.y + centreScreenY_1f8003de - 9.0f);
   }
 }

@@ -1,14 +1,14 @@
 package legend.game.combat.effects;
 
-import legend.core.renderer.BufferUsage;
-import legend.core.renderer.QueuedModelStandard;
 import legend.core.gte.MV;
 import legend.core.memory.Method;
+import legend.core.renderer.BufferUsage;
 import legend.core.renderer.Obj;
 import legend.core.renderer.PolyBuilder;
+import legend.core.renderer.QueuedModelStandard;
+import legend.core.renderer.Translucency;
 import legend.core.renderer.VertexOrder;
 import legend.game.scripting.ScriptState;
-import legend.core.renderer.Translucency;
 import org.joml.Math;
 import org.joml.Matrix4f;
 import org.joml.Vector2f;
@@ -16,8 +16,9 @@ import org.joml.Vector3f;
 
 import java.util.Arrays;
 
-import static legend.core.GameEngine.GPU;
 import static legend.core.GameEngine.RENDERER;
+import static legend.game.Graphics.centreScreenX_1f8003dc;
+import static legend.game.Graphics.centreScreenY_1f8003de;
 import static legend.game.combat.SEffe.transformWorldspaceToScreenspace;
 
 public class GuardEffect06 implements Effect<EffectManagerParams.VoidType> {
@@ -100,7 +101,7 @@ public class GuardEffect06 implements Effect<EffectManagerParams.VoidType> {
       final Obj obj = builder.build();
       obj.delete(); // Mark for deletion after this frame
 
-      this.transforms.transfer.set(GPU.getOffsetX(), GPU.getOffsetY(), (effectZ + managerZ) * 4.0f);
+      this.transforms.transfer.set(centreScreenX_1f8003dc, centreScreenY_1f8003de, (effectZ + managerZ) * 4.0f);
       RENDERER.queueOrthoModel(obj, this.transforms, QueuedModelStandard.class);
 
       //LAB_800d2c78
@@ -137,7 +138,7 @@ public class GuardEffect06 implements Effect<EffectManagerParams.VoidType> {
           RENDERER.queueLine(new Matrix4f(), (effectZ + managerZ) * 4.0f, pos[n + 1], pos[n + 2])
             .translucency(Translucency.B_PLUS_F)
             .colour(r / 255.0f, g / 255.0f, b / 255.0f)
-            .screenspaceOffset(GPU.getOffsetX(), GPU.getOffsetY());
+            .screenspaceOffset(centreScreenX_1f8003dc, centreScreenY_1f8003de);
         }
 
         //LAB_800d2fa4

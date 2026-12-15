@@ -1,17 +1,18 @@
 package legend.game.submap;
 
 import legend.core.MathHelper;
-import legend.core.renderer.QueuedModelStandard;
 import legend.core.Random;
 import legend.core.gpu.Bpp;
 import legend.core.gte.MV;
 import legend.core.renderer.MeshObj;
 import legend.core.renderer.QuadBuilder;
+import legend.core.renderer.QueuedModelStandard;
 import legend.core.renderer.Translucency;
 
-import static legend.core.GameEngine.GPU;
 import static legend.core.GameEngine.RENDERER;
 import static legend.core.MathHelper.sin;
+import static legend.game.Graphics.centreScreenX_1f8003dc;
+import static legend.game.Graphics.centreScreenY_1f8003de;
 import static legend.game.Graphics.vsyncMode_8007a3b8;
 
 public class SnowEffect {
@@ -170,7 +171,7 @@ public class SnowEffect {
         inst.y_18 += inst.stepY_20 / (2.0f / vsyncMode_8007a3b8);
 
         this.transforms.scaling(inst.size_14);
-        this.transforms.transfer.set(GPU.getOffsetX() + inst.x_16, GPU.getOffsetY() + inst.y_18, 160.0f);
+        this.transforms.transfer.set(centreScreenX_1f8003dc + inst.x_16, centreScreenY_1f8003de + inst.y_18, 160.0f);
         RENDERER.queueOrthoModel(this.particle, this.transforms, QueuedModelStandard.class)
           .monochrome(inst.brightness_34);
 

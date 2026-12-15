@@ -1,20 +1,21 @@
 package legend.game.combat.effects;
 
-import legend.core.renderer.BufferUsage;
-import legend.core.renderer.QueuedModelStandard;
 import legend.core.gte.MV;
 import legend.core.memory.Method;
 import legend.core.memory.types.QuadConsumer;
+import legend.core.renderer.BufferUsage;
 import legend.core.renderer.Obj;
 import legend.core.renderer.PolyBuilder;
+import legend.core.renderer.QueuedModelStandard;
+import legend.core.renderer.Translucency;
 import legend.core.renderer.VertexOrder;
 import legend.game.scripting.ScriptState;
-import legend.core.renderer.Translucency;
 import org.joml.Vector2f;
 import org.joml.Vector3f;
 
-import static legend.core.GameEngine.GPU;
 import static legend.core.GameEngine.RENDERER;
+import static legend.game.Graphics.centreScreenX_1f8003dc;
+import static legend.game.Graphics.centreScreenY_1f8003de;
 import static legend.game.Scus94491BpeSegment.rcos;
 import static legend.game.Scus94491BpeSegment.rsin;
 import static legend.game.combat.SEffe.FUN_800cfb14;
@@ -57,7 +58,7 @@ public class RadialGradientEffect14 implements Effect<EffectManagerParams.Radial
         .build();
 
       final MV transforms = new MV();
-      transforms.transfer.set(GPU.getOffsetX(), GPU.getOffsetY(), this.z_04 + manager.params_10.z_22);
+      transforms.transfer.set(centreScreenX_1f8003dc, centreScreenY_1f8003de, this.z_04 + manager.params_10.z_22);
       RENDERER.queueOrthoModel(obj, transforms, QueuedModelStandard.class);
 
       obj.delete(); // Mark for deletion after this frame
@@ -107,7 +108,7 @@ public class RadialGradientEffect14 implements Effect<EffectManagerParams.Radial
         .build();
 
       final MV transforms = new MV();
-      transforms.transfer.set(GPU.getOffsetX(), GPU.getOffsetY(), this.z_04 + manager.params_10.z_22);
+      transforms.transfer.set(centreScreenX_1f8003dc, centreScreenY_1f8003de, this.z_04 + manager.params_10.z_22);
       RENDERER.queueOrthoModel(obj, transforms, QueuedModelStandard.class);
 
       obj.delete(); // Mark for deletion after this frame

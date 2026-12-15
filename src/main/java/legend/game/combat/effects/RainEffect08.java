@@ -4,16 +4,17 @@ import legend.core.MathHelper;
 import legend.core.memory.Method;
 import legend.core.renderer.Obj;
 import legend.core.renderer.PolyBuilder;
+import legend.core.renderer.Translucency;
 import legend.core.renderer.VertexOrder;
 import legend.game.scripting.ScriptState;
-import legend.core.renderer.Translucency;
 import org.joml.Math;
 import org.joml.Matrix4f;
 
 import java.util.Arrays;
 
-import static legend.core.GameEngine.GPU;
 import static legend.core.GameEngine.RENDERER;
+import static legend.game.Graphics.centreScreenX_1f8003dc;
+import static legend.game.Graphics.centreScreenY_1f8003de;
 
 public class RainEffect08 implements Effect<EffectManagerParams.VoidType> {
   public int count_00;
@@ -69,8 +70,8 @@ public class RainEffect08 implements Effect<EffectManagerParams.VoidType> {
     //LAB_80108e84
     for(int i = 0; i < this.count_00; i++) {
       if(Math.abs(Math.abs(rainArray[i].pos0_02.y + rainArray[i].pos0_02.x) - Math.abs(rainArray[i].pos1_06.y + rainArray[i].pos1_06.x)) <= 180) {
-        final float offsetX = GPU.getOffsetX() - 256 * this.displayWidthModifier;
-        final float offsetY = GPU.getOffsetY() - 128;
+        final float offsetX = centreScreenX_1f8003dc - 256 * this.displayWidthModifier;
+        final float offsetY = centreScreenY_1f8003de - 128;
         rainArray[i].pos0_02.add(offsetX, offsetY);
         rainArray[i].pos1_06.add(offsetX, offsetY);
         RENDERER.queueLine(this.obj, this.transforms, 120.0f, rainArray[i].pos1_06, rainArray[i].pos0_02)

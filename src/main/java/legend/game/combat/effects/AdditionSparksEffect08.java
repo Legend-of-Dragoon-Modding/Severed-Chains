@@ -3,14 +3,15 @@ package legend.game.combat.effects;
 import legend.core.memory.Method;
 import legend.core.renderer.Obj;
 import legend.core.renderer.PolyBuilder;
+import legend.core.renderer.Translucency;
 import legend.core.renderer.VertexOrder;
 import legend.game.scripting.ScriptState;
-import legend.core.renderer.Translucency;
 import org.joml.Matrix4f;
 import org.joml.Vector2f;
 
-import static legend.core.GameEngine.GPU;
 import static legend.core.GameEngine.RENDERER;
+import static legend.game.Graphics.centreScreenX_1f8003dc;
+import static legend.game.Graphics.centreScreenY_1f8003de;
 import static legend.game.combat.Battle.seed_800fa754;
 import static legend.game.combat.SEffe.getRelativeOffset;
 import static legend.game.combat.SEffe.rotateAndTranslateEffect;
@@ -123,10 +124,10 @@ public class AdditionSparksEffect08 implements Effect<EffectManagerParams.VoidTy
           }
 
           //LAB_800d0c84
-          start.x += GPU.getOffsetX();
-          start.y += GPU.getOffsetY();
-          end.x += GPU.getOffsetX();
-          end.y += GPU.getOffsetY();
+          start.x += centreScreenX_1f8003dc;
+          start.y += centreScreenY_1f8003de;
+          end.x += centreScreenX_1f8003dc;
+          end.y += centreScreenY_1f8003de;
           RENDERER.queueLine(this.spark, this.transforms, (s7 + a3) * 4.0f, start, end)
             .translucency(Translucency.B_PLUS_F)
             .colour((inst.r_40 >>> 8) / 255.0f, (inst.g_42 >>> 8) / 255.0f, (inst.b_44 >>> 8) / 255.0f);

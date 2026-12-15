@@ -1,19 +1,20 @@
 package legend.game.combat.effects;
 
 import legend.core.MathHelper;
-import legend.core.renderer.QueuedModelStandard;
 import legend.core.gpu.Bpp;
 import legend.core.gte.MV;
 import legend.core.memory.Method;
 import legend.core.renderer.Obj;
 import legend.core.renderer.QuadBuilder;
-import legend.game.scripting.ScriptState;
+import legend.core.renderer.QueuedModelStandard;
 import legend.core.renderer.Translucency;
+import legend.game.scripting.ScriptState;
 
 import java.util.Arrays;
 
-import static legend.core.GameEngine.GPU;
 import static legend.core.GameEngine.RENDERER;
+import static legend.game.Graphics.centreScreenX_1f8003dc;
+import static legend.game.Graphics.centreScreenY_1f8003de;
 import static legend.game.Scus94491BpeSegment.rand;
 
 public class StarChildrenMeteorEffect10 implements Effect<EffectManagerParams.VoidType> {
@@ -66,7 +67,7 @@ public class StarChildrenMeteorEffect10 implements Effect<EffectManagerParams.Vo
       final int y = meteor.centerOffsetY_04 - h / 2;
 
       this.transforms.scaling(meteor.scaleW_0c, meteor.scaleH_0e, 1.0f);
-      this.transforms.transfer.set(GPU.getOffsetX() + x, GPU.getOffsetY() + y, 120.0f);
+      this.transforms.transfer.set(centreScreenX_1f8003dc + x, centreScreenY_1f8003de + y, 120.0f);
       final QueuedModelStandard model = RENDERER.queueOrthoModel(this.obj, this.transforms, QueuedModelStandard.class)
         .colour(r / 255.0f, g / 255.0f, b / 255.0f);
 

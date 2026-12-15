@@ -10,6 +10,10 @@ import org.joml.Vector4f;
 import javax.annotation.Nullable;
 import java.nio.FloatBuffer;
 
+import static legend.core.GameEngine.GTE;
+import static legend.game.Graphics.lightColourMatrix_800c3508;
+import static legend.game.Graphics.lightDirectionMatrix_800c34e8;
+
 public class QueuedModelTmd extends QueuedModel<ShaderOptionsTmd, QueuedModelTmd> implements LitModel {
   final Matrix4f lightTransforms = new Matrix4f();
   final FloatBuffer lightingBuffer;
@@ -44,6 +48,14 @@ public class QueuedModelTmd extends QueuedModel<ShaderOptionsTmd, QueuedModelTmd
     this.backgroundColour.set(backgroundColour, 0.0f);
     this.lightUsed = true;
     return this;
+  }
+
+  public QueuedModelTmd standardLighting() {
+    return this
+      .lightDirection(lightDirectionMatrix_800c34e8)
+      .lightColour(lightColourMatrix_800c3508)
+      .backgroundColour(GTE.backgroundColour)
+    ;
   }
 
   public QueuedModelTmd tmdTranslucency(final int tmdTranslucency) {

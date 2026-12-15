@@ -1,18 +1,18 @@
 package legend.game.combat.particles;
 
 import legend.core.MathHelper;
-import legend.core.renderer.QueuedModelStandard;
 import legend.core.gpu.Bpp;
 import legend.core.gte.MV;
 import legend.core.memory.Method;
 import legend.core.renderer.QuadBuilder;
+import legend.core.renderer.QueuedModelStandard;
+import legend.core.renderer.Translucency;
 import legend.game.combat.deff.DeffPart;
 import legend.game.combat.effects.EffectManagerData6c;
 import legend.game.combat.effects.EffectManagerParams;
 import legend.game.combat.effects.SpriteMetrics08;
 import legend.game.combat.types.BattleObject;
 import legend.game.scripting.ScriptState;
-import legend.core.renderer.Translucency;
 import org.joml.Math;
 import org.joml.Vector2f;
 import org.joml.Vector3f;
@@ -21,9 +21,10 @@ import javax.annotation.Nullable;
 import java.util.Arrays;
 
 import static legend.core.GameEngine.CONFIG;
-import static legend.core.GameEngine.GPU;
 import static legend.core.GameEngine.RENDERER;
 import static legend.game.Graphics.GetClut;
+import static legend.game.Graphics.centreScreenX_1f8003dc;
+import static legend.game.Graphics.centreScreenY_1f8003de;
 import static legend.game.Graphics.worldToScreenMatrix_800c3548;
 import static legend.game.combat.Battle.ZERO;
 import static legend.game.combat.Battle.deffManager_800c693c;
@@ -161,7 +162,7 @@ public class QuadParticle extends ParticleEffectData98 {
           //LAB_800fe548
           this.transforms.transfer.z = (instZ + effectZ) * 4.0f;
           RENDERER.queueOrthoModel(this.obj, this.transforms, QueuedModelStandard.class)
-            .screenspaceOffset(GPU.getOffsetX(), GPU.getOffsetY())
+            .screenspaceOffset(centreScreenX_1f8003dc, centreScreenY_1f8003de)
             .colour(colour);
         }
 
@@ -188,7 +189,7 @@ public class QuadParticle extends ParticleEffectData98 {
               //LAB_800fe78c
               particleSub.transforms.transfer.z = instZ + effectZ;
               final QueuedModelStandard model = RENDERER.queueOrthoModel(this.obj, particleSub.transforms, QueuedModelStandard.class)
-                .screenspaceOffset(GPU.getOffsetX(), GPU.getOffsetY())
+                .screenspaceOffset(centreScreenX_1f8003dc, centreScreenY_1f8003de)
                 .colour(colour);
 
               if(CONFIG.getConfig(REDUCE_MOTION_FLASHING_CONFIG.get())) {
